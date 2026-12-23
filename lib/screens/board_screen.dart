@@ -288,7 +288,7 @@ class _SquareButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(10),
           boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 6, offset: const Offset(0, 2))],
         ),
-        child: Icon(icon, size: 19, color: AppColors.ink),
+        child: Icon(icon, size: 19, color: const Color(0xFF23282B)),
       ),
     );
   }
@@ -314,8 +314,8 @@ class _PlayerBlock extends StatelessWidget {
           style: TextStyle(
             fontFamily: AppFonts.body,
             fontSize: 12.5,
-            fontWeight: FontWeight.w700,
-            color: active ? AppColors.accent : Colors.white,
+            fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+            color: Colors.white,
           ),
         ),
         const SizedBox(height: 4),
@@ -380,6 +380,7 @@ class _BoneyardBadge extends StatelessWidget {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(2),
+            border: Border.all(color: Colors.black.withValues(alpha: 0.14), width: 0.5),
           ),
           child: Center(
             child: Container(width: 13, height: 1, color: Colors.black.withValues(alpha: 0.35)),
@@ -434,7 +435,8 @@ class OpponentRacks extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(2),
-                            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 3, offset: const Offset(0, 1))],
+                            border: Border.all(color: Colors.black.withValues(alpha: 0.14), width: 0.5),
+                            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.18), blurRadius: 3, offset: const Offset(0, 1))],
                           ),
                         ),
                     ],
@@ -445,8 +447,8 @@ class OpponentRacks extends StatelessWidget {
                     style: TextStyle(
                       fontFamily: AppFonts.body,
                       fontSize: 10.5,
-                      fontWeight: FontWeight.w600,
-                      color: current == i ? AppColors.accent : Colors.white.withValues(alpha: 0.85),
+                      fontWeight: current == i ? FontWeight.w800 : FontWeight.w600,
+                      color: current == i ? AppColors.accent : AppColors.text.withValues(alpha: 0.85),
                     ),
                   ),
                 ],

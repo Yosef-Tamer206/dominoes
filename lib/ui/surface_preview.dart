@@ -20,17 +20,16 @@ class SurfacePreview extends StatelessWidget {
       textDirection: TextDirection.rtl,
       child: Container(
         color: style.backdrop,
-        child: Stack(
+        child: Column(
           children: [
-            Positioned.fill(child: Center(child: _Phone(theme: theme, child: BoardScreen.offlineDemo()))),
-            Positioned(
-              top: 22,
-              right: 26,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(26, 20, 26, 6),
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Container(
-                    width: 58,
-                    height: 58,
+                    width: 56,
+                    height: 56,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: style.palette.accent,
@@ -38,22 +37,44 @@ class SurfacePreview extends StatelessWidget {
                     ),
                     child: Text(
                       '${style.number}',
-                      style: TextStyle(fontFamily: 'Inter', fontSize: 34, fontWeight: FontWeight.w800, color: style.palette.ink),
+                      style: TextStyle(fontFamily: 'Inter', fontSize: 32, fontWeight: FontWeight.w800, color: style.palette.ink, decoration: TextDecoration.none),
                     ),
                   ),
                   const SizedBox(width: 14),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(style.nameAr, style: TextStyle(fontFamily: 'Cairo', fontSize: 22, fontWeight: FontWeight.w800, color: ink)),
-                      const SizedBox(height: 2),
-                      Text(style.nameEn, style: TextStyle(fontFamily: 'Inter', fontSize: 12, fontWeight: FontWeight.w600, color: ink.withValues(alpha: 0.65))),
-                    ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          style.nameAr,
+                          textDirection: TextDirection.rtl,
+                          style: TextStyle(
+                            fontFamily: 'Cairo',
+                            fontSize: 21,
+                            fontWeight: FontWeight.w800,
+                            color: ink,
+                            decoration: TextDecoration.none,
+                          ),
+                        ),
+                        Text(
+                          style.nameEn,
+                          textDirection: TextDirection.ltr,
+                          style: TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                            color: ink.withValues(alpha: 0.6),
+                            decoration: TextDecoration.none,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
             ),
+            Expanded(child: Center(child: _Phone(theme: theme, child: BoardScreen.offlineDemo()))),
           ],
         ),
       ),

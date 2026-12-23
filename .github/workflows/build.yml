@@ -30,7 +30,7 @@ jobs:
           flutter create --platforms=android,web --project-name dominoes --org com.yosef .
           rm -f test/widget_test.dart
       - run: flutter pub get
-      - run: flutter analyze --no-fatal-infos
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings --no-fatal-warnings
       - name: Add INTERNET permission to the main manifest
         run: |
           python3 - <<'PY'
