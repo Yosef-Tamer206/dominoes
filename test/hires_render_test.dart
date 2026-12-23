@@ -119,6 +119,19 @@ void main() {
         logical: const Size(320, 640));
   });
 
+  testWidgets('hires narrow chain', (tester) async {
+    await _shot(
+      tester,
+      Scaffold(
+        backgroundColor: AppColors.table,
+        body: Center(
+          child: SizedBox(width: 150, height: 620, child: ChainBoard(chain: turningChain(9))),
+        ),
+      ),
+      '/downloads/domino/hires-narrow.png',
+    );
+  });
+
   testWidgets('hires chain only', (tester) async {
     await _shot(
       tester,

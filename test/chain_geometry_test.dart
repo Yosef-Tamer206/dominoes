@@ -143,6 +143,27 @@ void main() {
     }
   }
 
+  // A narrow board forces rows of a single tile, so two turns meet directly.
+  for (final width in [140.0, 200.0]) {
+    for (final entry in chains.entries) {
+      testWidgets('no tile overlaps another · ${entry.key} · ${width.toInt()}dp', (tester) async {
+        tester.view.physicalSize = const Size(1080, 2340);
+        tester.view.devicePixelRatio = 3.0;
+        final rects = await _boardRects(tester, entry.value, w: width, h: 600);
+        expect(rects.length, entry.value.length);
+        for (var i = 0; i < rects.length; i++) {
+          for (var j = i + 1; j < rects.length; j++) {
+            expect(
+              rects[i].overlaps(rects[j]),
+              isFalse,
+              reason: 'tile $i ${rects[i]} overlaps tile $j ${rects[j]} at ${width.toInt()}dp',
+            );
+          }
+        }
+      });
+    }
+  }
+
   for (final entry in chains.entries) {
     testWidgets('neighbours stay joined · ${entry.key}', (tester) async {
       tester.view.physicalSize = const Size(1080, 2340);
