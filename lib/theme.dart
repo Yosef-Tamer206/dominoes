@@ -29,7 +29,6 @@ ThemeData buildTheme(String lang) {
       onPrimary: AppColors.ink,
     ),
     textTheme: base.textTheme.apply(fontFamily: family, bodyColor: AppColors.text, displayColor: AppColors.text),
-    fontFamily: family,
   );
 }
 
