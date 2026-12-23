@@ -1,28 +1,126 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../i18n.dart';
 import '../theme.dart';
 import '../ui/common.dart';
-import 'board_screen.dart';
+import '../data/room_service.dart';
+import 'online_board_screen.dart';
 
 class LobbyScreen extends StatefulWidget {
-  const LobbyScreen({super.key});
+  const LobbyScreen({super.key, this.demoRoom});
+  final OnlineRoom? demoRoom;
 
   @override
   State<LobbyScreen> createState() => _LobbyScreenState();
 }
 
 class _LobbyScreenState extends State<LobbyScreen> {
-  int players = 4;
-  bool teams = true;
-  final String code = '4KQ7';
+  final TextEditingController nameCtrl = TextEditingController();
+  final TextEditingController codeCtrl = TextEditingController();
+  OnlineRoom? room;
+  bool busy = false;
+  String? errorKey;
 
-  static const List<Map<String, dynamic>> seats = [
-    {'name': 'Yousef', 'me': true, 'host': true, 'ready': true},
-    {'name': 'Ahmed', 'me': false, 'host': false, 'ready': true},
-    {'name': 'Osama', 'me': false, 'host': false, 'ready': false},
-    {'name': 'Hamza', 'me': false, 'host': false, 'ready': true},
-  ];
+  @override
+  void initState() {
+    super.initState();
+    room = widget.demoRoom;
+  }
+
+  @override
+  void dispose() {
+    room?.dispose();
+    nameCtrl.dispose();
+    codeCtrl.dispose();
+    super.dispose();
+  }
+
+  String get myName {
+    final v = nameCtrl.text.trim();
+    return v.isEmpty ? (S.isAr ? 'لاعب' : 'Player') : v;
+  }
+
+  Future<void> _create() async {
+    setState(() {
+      busy = true;
+      errorKey = null;
+    });
+    try {
+      final api = RoomApi();
+      var code = RoomApi.newCode();
+      for (var attempt = 0; attempt < 4; attempt++) {
+        final existing = await api.fetch(code);
+        if (existing != null) {
+          code = RoomApi.newCode();
+          continue;
+        }
+        final id = 'p${Random().nextInt(1 << 30)}';
+        final state = OnlineRoom.initialState(id, myName);
+        await api.create(code, state);
+        final r = OnlineRoom(code: code, myId: id, myName: myName);
+        await r.refresh();
+        r.start();
+        setState(() => room = r);
+        return;
+      }
+      setState(() => errorKey = 'room');
+    } catch (_) {
+      setState(() => errorKey = 'network');
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> _join() async {
+    final code = codeCtrl.text.trim().toUpperCase();
+    if (code.length != 4) {
+      setState(() => errorKey = 'code');
+      return;
+    }
+    setState(() {
+      busy = true;
+      errorKey = null;
+    });
+    try {
+      final api = RoomApi();
+      final row = await api.fetch(code);
+      if (row == null) {
+        setState(() => errorKey = 'notfound');
+        return;
+      }
+      final state = (row['state'] as Map).cast<String, dynamic>();
+      final players = (state['players'] as List).cast<Map>();
+      final maxPlayers = state['maxPlayers'] as int? ?? 4;
+      if (players.length >= maxPlayers) {
+        setState(() => errorKey = 'full');
+        return;
+      }
+      final id = 'p${Random().nextInt(1 << 30)}';
+      final seats = players.map((p) => p['seat'] as int).toSet();
+      var seat = 0;
+      while (seats.contains(seat) && seat < maxPlayers) {
+        seat++;
+      }
+      players.add({'id': id, 'name': myName, 'seat': seat, 'ready': false});
+      state['players'] = players;
+      (state['scores'] as Map)[id] = 0;
+      await api.update(code, state, row['version'] as int? ?? 1);
+      final r = OnlineRoom(code: code, myId: id, myName: myName);
+      await r.refresh();
+      r.start();
+      setState(() => room = r);
+    } catch (_) {
+      setState(() => errorKey = 'network');
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  void _leave() {
+    room?.dispose();
+    setState(() => room = null);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,137 +129,289 @@ class _LobbyScreenState extends State<LobbyScreen> {
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    _RoundIcon(icon: Icons.arrow_back_rounded, onTap: () => Navigator.of(context).maybePop()),
-                    const SizedBox(width: 12),
-                    Text(S.t('room'), style: TextStyle(fontFamily: 'Cairo', fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.text)),
-                    const Spacer(),
-                    const LangPill(),
-                  ],
+            child: room == null ? _entry() : _lobby(room!),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _entry() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            _RoundIcon(icon: Icons.arrow_back_rounded, onTap: () => Navigator.of(context).maybePop()),
+            const SizedBox(width: 12),
+            Text(S.t('online'), style: TextStyle(fontFamily: 'Cairo', fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.text)),
+            const Spacer(),
+            const LangPill(),
+          ],
+        ),
+        const SizedBox(height: 26),
+        Text(S.t('name'), style: TextStyle(fontFamily: 'Cairo', fontSize: 12.5, color: AppColors.muted)),
+        const SizedBox(height: 8),
+        _Field(controller: nameCtrl, hint: S.t('nameHint'), icon: Icons.person_rounded),
+        const SizedBox(height: 26),
+        _ActionCard(
+          icon: Icons.add_circle_outline_rounded,
+          title: S.isAr ? 'اعمل غرفة جديدة' : 'Create a room',
+          subtitle: S.isAr ? 'هتطلعلك ٤ حروف تبعتهم لصحابك' : 'You get a 4-letter code to share',
+          onTap: busy ? null : _create,
+        ),
+        const SizedBox(height: 18),
+        Text(S.isAr ? 'أو ادخل بكود' : 'Or join with a code', style: TextStyle(fontFamily: 'Cairo', fontSize: 12.5, color: AppColors.muted)),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: _Field(
+                controller: codeCtrl,
+                hint: '4KQ7',
+                icon: Icons.vpn_key_rounded,
+                upper: true,
+                maxLength: 4,
+                latin: true,
+              ),
+            ),
+            const SizedBox(width: 10),
+            SizedBox(
+              height: 54,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.accent,
+                  foregroundColor: AppColors.ink,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
-                const SizedBox(height: 20),
-                Container(
-                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(24),
-                    gradient: const LinearGradient(colors: [Color(0xFF1E252F), Color(0xFF141A22)]),
-                    border: Border.all(color: AppColors.line),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                onPressed: busy ? null : _join,
+                child: Text(S.isAr ? 'دخول' : 'Join', style: TextStyle(fontFamily: 'Cairo', fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.ink)),
+              ),
+            ),
+          ],
+        ),
+        if (errorKey != null) ...[
+          const SizedBox(height: 14),
+          Text(_errorText(), style: TextStyle(fontFamily: 'Cairo', fontSize: 12.5, color: const Color(0xFFFF7A66))),
+        ],
+        const Spacer(),
+        if (busy) const Center(child: CircularProgressIndicator(color: AppColors.accent)),
+      ],
+    );
+  }
+
+  String _errorText() {
+    switch (errorKey) {
+      case 'code':
+        return S.isAr ? 'الكود ٤ حروف' : 'The code is 4 letters';
+      case 'notfound':
+        return S.isAr ? 'مفيش غرفة بالكود ده' : 'No room with that code';
+      case 'full':
+        return S.isAr ? 'الغرفة كاملة' : 'This room is full';
+      default:
+        return S.isAr ? 'حصلت مشكلة في الاتصال، جرّب تاني' : 'Connection problem, try again';
+    }
+  }
+
+  Widget _lobby(OnlineRoom r) {
+    return AnimatedBuilder(
+      animation: r,
+      builder: (context, _) {
+        final players = r.players;
+        final started = r.status == 'playing';
+        if (started) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) {
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(builder: (_) => OnlineBoardScreen(room: r)),
+              );
+            }
+          });
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                _RoundIcon(icon: Icons.arrow_back_rounded, onTap: _leave),
+                const SizedBox(width: 12),
+                Text(S.t('room'), style: TextStyle(fontFamily: 'Cairo', fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.text)),
+                const Spacer(),
+                const LangPill(),
+              ],
+            ),
+            const SizedBox(height: 18),
+            Container(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(24),
+                gradient: const LinearGradient(colors: [Color(0xFF1E252F), Color(0xFF141A22)]),
+                border: Border.all(color: AppColors.line),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(S.t('roomCode'), style: TextStyle(fontFamily: 'Cairo', fontSize: 12.5, color: AppColors.muted)),
+                  const SizedBox(height: 6),
+                  Row(
                     children: [
-                      Row(
-                        children: [
-                          Text(S.t('roomCode'), style: TextStyle(fontFamily: 'Cairo', fontSize: 12.5, color: AppColors.muted)),
-                          const Spacer(),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                            decoration: BoxDecoration(
-                              color: AppColors.good.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(width: 6, height: 6, decoration: const BoxDecoration(color: AppColors.good, shape: BoxShape.circle)),
-                                const SizedBox(width: 6),
-                                Text(S.t('waiting'), style: TextStyle(fontFamily: 'Cairo', fontSize: 10.5, color: AppColors.good)),
-                              ],
-                            ),
+                      Text(r.code, style: latinStyle(40, weight: FontWeight.w800, spacing: 10)),
+                      const SizedBox(width: 14),
+                      GestureDetector(
+                        onTap: () => Clipboard.setData(ClipboardData(text: r.code)),
+                        child: Container(
+                          padding: const EdgeInsets.all(9),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceHigh,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: AppColors.line),
                           ),
-                        ],
+                          child: const Icon(Icons.copy_rounded, size: 16, color: AppColors.text),
+                        ),
                       ),
-                      const SizedBox(height: 8),
-                      Row(
-                        children: [
-                          Text(code, style: latinStyle(40, weight: FontWeight.w800, spacing: 10)),
-                          const SizedBox(width: 14),
-                          GestureDetector(
-                            onTap: () => Clipboard.setData(ClipboardData(text: code)),
-                            child: Container(
-                              padding: const EdgeInsets.all(9),
-                              decoration: BoxDecoration(
-                                color: AppColors.surfaceHigh,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(color: AppColors.line),
-                              ),
-                              child: const Icon(Icons.copy_rounded, size: 16, color: AppColors.text),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 6),
-                      Text(S.t('share'), style: TextStyle(fontFamily: 'Cairo', fontSize: 12, color: AppColors.muted)),
                     ],
                   ),
-                ),
-                const SizedBox(height: 18),
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 1.42,
+                  const SizedBox(height: 4),
+                  Text(S.t('share'), style: TextStyle(fontFamily: 'Cairo', fontSize: 12, color: AppColors.muted)),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            Expanded(
+              child: GridView.count(
+                crossAxisCount: 2,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 1.42,
+                children: [
+                  for (var i = 0; i < r.maxPlayers; i++)
+                    if (players.where((p) => p.seat == i).isNotEmpty)
+                      _SeatCard(player: players.firstWhere((p) => p.seat == i), isMe: players.firstWhere((p) => p.seat == i).id == r.myId, isHost: players.firstWhere((p) => p.seat == i).id == r.state['host'])
+                    else
+                      const _EmptySeat(),
+                ],
+              ),
+            ),
+            Row(
+              children: [
+                Text(S.t('players'), style: TextStyle(fontFamily: 'Cairo', fontSize: 13, color: AppColors.muted)),
+                const Spacer(),
+                _Segmented(value: r.maxPlayers, options: const [2, 3, 4], onChanged: (v) => r.setMaxPlayers(v)),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    for (var i = 0; i < players; i++) _SeatCard(seat: seats[i]),
-                    for (var i = players; i < 4; i++) const _EmptySeat(),
+                    Text(S.t('teams'), style: TextStyle(fontFamily: 'Cairo', fontSize: 13.5, color: AppColors.text)),
+                    const SizedBox(height: 2),
+                    Text(S.t('teamsSub'), style: TextStyle(fontFamily: 'Cairo', fontSize: 11, color: AppColors.muted)),
                   ],
                 ),
                 const Spacer(),
-                Row(
-                  children: [
-                    Text(S.t('players'), style: TextStyle(fontFamily: 'Cairo', fontSize: 13, color: AppColors.muted)),
-                    const Spacer(),
-                    _Segmented(
-                      value: players,
-                      options: const [2, 3, 4],
-                      onChanged: (v) => setState(() => players = v),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(S.t('teams'), style: TextStyle(fontFamily: 'Cairo', fontSize: 13.5, color: AppColors.text)),
-                        const SizedBox(height: 2),
-                        Text(S.t('teamsSub'), style: TextStyle(fontFamily: 'Cairo', fontSize: 11, color: AppColors.muted)),
-                      ],
-                    ),
-                    const Spacer(),
-                    Switch(
-                      value: teams,
-                      activeThumbColor: AppColors.ink,
-                      activeTrackColor: AppColors.accent,
-                      onChanged: (v) => setState(() => teams = v),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                SizedBox(
-                  height: 56,
-                  child: FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.accent,
-                      foregroundColor: AppColors.ink,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                    ),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => BoardScreen.offlineDemo(players: players, teams: teams)),
-                    ),
-                    child: Text(S.t('start'), style: TextStyle(fontFamily: 'Cairo', fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.ink)),
-                  ),
+                Switch(
+                  value: r.teamsMode,
+                  activeThumbColor: AppColors.ink,
+                  activeTrackColor: AppColors.accent,
+                  onChanged: r.isHost ? (v) => r.setTeams(v) : null,
                 ),
               ],
             ),
-          ),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 54,
+              child: FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.accent,
+                  foregroundColor: AppColors.ink,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                ),
+                onPressed: r.isHost && players.length >= 2 ? () => r.startGame() : null,
+                child: Text(
+                  r.isHost ? S.t('start') : S.t('waiting'),
+                  style: TextStyle(fontFamily: 'Cairo', fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.ink),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _Field extends StatelessWidget {
+  const _Field({required this.controller, required this.hint, required this.icon, this.upper = false, this.maxLength, this.latin = false});
+  final TextEditingController controller;
+  final String hint;
+  final IconData icon;
+  final bool upper;
+  final int? maxLength;
+  final bool latin;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.line)),
+      child: TextField(
+        controller: controller,
+        maxLength: maxLength,
+        textCapitalization: upper ? TextCapitalization.characters : TextCapitalization.words,
+        style: latin ? latinStyle(18, weight: FontWeight.w700, spacing: 6) : TextStyle(fontFamily: 'Cairo', fontSize: 15, color: AppColors.text),
+        decoration: InputDecoration(
+          counterText: '',
+          hintText: hint,
+          hintStyle: TextStyle(fontFamily: 'Cairo', fontSize: 14, color: AppColors.muted),
+          prefixIcon: Icon(icon, size: 18, color: AppColors.muted),
+          border: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+        ),
+      ),
+    );
+  }
+}
+
+class _ActionCard extends StatelessWidget {
+  const _ActionCard({required this.icon, required this.title, required this.subtitle, this.onTap});
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(22),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(22),
+          gradient: const LinearGradient(colors: [Color(0xFF1D242E), Color(0xFF151B23)]),
+          border: Border.all(color: AppColors.accent.withValues(alpha: 0.35)),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.accent),
+              child: Icon(icon, size: 22, color: AppColors.ink),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: TextStyle(fontFamily: 'Cairo', fontSize: 16.5, fontWeight: FontWeight.w700, color: AppColors.text)),
+                  const SizedBox(height: 3),
+                  Text(subtitle, style: TextStyle(fontFamily: 'Cairo', fontSize: 12, color: AppColors.muted)),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -169,19 +419,19 @@ class _LobbyScreenState extends State<LobbyScreen> {
 }
 
 class _SeatCard extends StatelessWidget {
-  const _SeatCard({required this.seat});
-  final Map<String, dynamic> seat;
+  const _SeatCard({required this.player, required this.isMe, required this.isHost});
+  final RoomPlayer player;
+  final bool isMe;
+  final bool isHost;
 
   @override
   Widget build(BuildContext context) {
-    final name = seat['name'] as String;
-    final initial = name.substring(0, 1);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: (seat['me'] as bool) ? AppColors.accent.withValues(alpha: 0.45) : AppColors.line),
+        border: Border.all(color: isMe ? AppColors.accent.withValues(alpha: 0.45) : AppColors.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -189,17 +439,14 @@ class _SeatCard extends StatelessWidget {
           Row(
             children: [
               Container(
-                width: 36,
-                height: 36,
+                width: 34,
+                height: 34,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: (seat['me'] as bool) ? AppColors.accent : AppColors.surfaceHigh,
-                ),
-                child: Text(initial, style: latinStyle(15, weight: FontWeight.w800, color: (seat['me'] as bool) ? AppColors.ink : AppColors.text)),
+                decoration: BoxDecoration(shape: BoxShape.circle, color: isMe ? AppColors.accent : AppColors.surfaceHigh),
+                child: Text(player.name.characters.first.toUpperCase(), style: latinStyle(14, weight: FontWeight.w800, color: isMe ? AppColors.ink : AppColors.text)),
               ),
               const Spacer(),
-              if (seat['host'] as bool)
+              if (isHost)
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(color: AppColors.surfaceHigh, borderRadius: BorderRadius.circular(20)),
@@ -208,23 +455,13 @@ class _SeatCard extends StatelessWidget {
             ],
           ),
           const Spacer(),
-          Text(name, style: latinStyle(14, weight: FontWeight.w700)),
+          Text(player.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: latinStyle(13.5, weight: FontWeight.w700)),
           const SizedBox(height: 3),
           Row(
             children: [
-              Container(
-                width: 6,
-                height: 6,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: (seat['ready'] as bool) ? AppColors.good : AppColors.muted,
-                ),
-              ),
+              Container(width: 6, height: 6, decoration: BoxDecoration(shape: BoxShape.circle, color: player.ready ? AppColors.good : AppColors.muted)),
               const SizedBox(width: 5),
-              Text(
-                (seat['ready'] as bool) ? S.t('ready') : '…',
-                style: TextStyle(fontFamily: 'Cairo', fontSize: 10.5, color: AppColors.muted),
-              ),
+              Text(player.ready ? S.t('ready') : '…', style: TextStyle(fontFamily: 'Cairo', fontSize: 10.5, color: AppColors.muted)),
             ],
           ),
         ],
@@ -241,7 +478,7 @@ class _EmptySeat extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.line, style: BorderStyle.solid),
+        border: Border.all(color: AppColors.line),
         color: Colors.white.withValues(alpha: 0.015),
       ),
       child: Column(
@@ -274,10 +511,7 @@ class _Segmented extends StatelessWidget {
               onTap: () => onChanged(o),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                decoration: BoxDecoration(
-                  color: o == value ? AppColors.accent : Colors.transparent,
-                  borderRadius: BorderRadius.circular(11),
-                ),
+                decoration: BoxDecoration(color: o == value ? AppColors.accent : Colors.transparent, borderRadius: BorderRadius.circular(11)),
                 child: Text('$o', style: latinStyle(13, weight: FontWeight.w700, color: o == value ? AppColors.ink : AppColors.muted)),
               ),
             ),
