@@ -115,44 +115,31 @@ class _BoardScreenState extends State<BoardScreen> {
                     ),
                     const SizedBox(width: 10),
                     _Chip(text: '${S.t('round')} ${engine.round}'),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        reverse: true,
-                        child: Row(
-                          children: [
-                            for (var i = 0; i < engine.players.length; i++)
-                              Padding(
-                                padding: const EdgeInsetsDirectional.only(start: 6),
-                                child: _ScoreChip(
-                                  name: engine.players[i].name,
-                                  score: engine.players[i].score,
-                                  active: engine.current == i,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
+                    const Spacer(),
+                    _ScoreChip(
+                      name: S.t('you'),
+                      score: engine.players[widget.me].score,
+                      active: engine.current == widget.me,
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 12),
-              SizedBox(
-                height: 62,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 18),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                child: Row(
                   children: [
                     for (var i = 0; i < engine.players.length; i++)
                       if (i != widget.me)
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(end: 10),
-                          child: _Opponent(
-                            name: engine.players[i].name,
-                            count: engine.players[i].hand.length,
-                            active: engine.current == i,
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsetsDirectional.only(end: 8),
+                            child: _Opponent(
+                              name: engine.players[i].name,
+                              count: engine.players[i].hand.length,
+                              score: engine.players[i].score,
+                              active: engine.current == i,
+                            ),
                           ),
                         ),
                   ],
@@ -174,14 +161,14 @@ class _BoardScreenState extends State<BoardScreen> {
                     ),
                     child: Center(
                       child: Padding(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.all(20),
                         child: Wrap(
                           alignment: WrapAlignment.center,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           spacing: 3,
                           runSpacing: 6,
                           children: [
-                            for (final t in engine.chain) TileView(tile: t, width: 44, vertical: t.isDouble),
+                            for (final t in engine.chain) TileView(tile: t, width: 42, vertical: t.isDouble),
                           ],
                         ),
                       ),
@@ -326,15 +313,16 @@ class _ScoreChip extends StatelessWidget {
 }
 
 class _Opponent extends StatelessWidget {
-  const _Opponent({required this.name, required this.count, required this.active});
+  const _Opponent({required this.name, required this.count, required this.active, this.score = 0});
   final String name;
   final int count;
+  final int score;
   final bool active;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
         color: active ? AppColors.surfaceHigh : AppColors.surface,
         borderRadius: BorderRadius.circular(16),
@@ -343,22 +331,22 @@ class _Opponent extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 34,
-            height: 34,
+            width: 30,
+            height: 30,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: active ? AppColors.accent.withValues(alpha: 0.18) : AppColors.surfaceHigh,
             ),
-            child: Icon(Icons.layers_rounded, size: 15, color: active ? AppColors.accent : AppColors.muted),
+            child: Icon(Icons.layers_rounded, size: 14, color: active ? AppColors.accent : AppColors.muted),
           ),
-          const SizedBox(width: 9),
+          const SizedBox(width: 8),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(name, style: latinStyle(11.5, weight: FontWeight.w600)),
-              Text('$count ${S.t('tiles')}', style: TextStyle(fontFamily: 'Cairo', fontSize: 9.5, color: AppColors.muted)),
+              Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Cairo', fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.text)),
+              Text('$count ${S.t('tiles')} · $score', style: TextStyle(fontFamily: 'Cairo', fontSize: 9.5, color: AppColors.muted)),
             ],
           ),
         ],

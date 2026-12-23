@@ -1,11 +1,9 @@
 import 'dart:io';
-import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dominoes/app.dart';
 import 'package:dominoes/theme.dart';
-import 'package:dominoes/screens/home_screen.dart';
 import 'package:dominoes/screens/lobby_screen.dart';
 import 'package:dominoes/screens/board_screen.dart';
 

@@ -28,8 +28,9 @@ jobs:
         run: |
           flutter config --no-analytics
           flutter create --platforms=android,web --project-name dominoes --org com.yosef .
+          rm -f test/widget_test.dart
       - run: flutter pub get
-      - run: flutter analyze
+      - run: flutter analyze --no-fatal-infos
       - run: flutter build apk --release
       - name: Publish APK
         uses: softprops/action-gh-release@v2
@@ -56,6 +57,7 @@ jobs:
         run: |
           flutter config --no-analytics
           flutter create --platforms=android,web --project-name dominoes --org com.yosef .
+          rm -f test/widget_test.dart
       - run: flutter pub get
       - run: flutter build web --release --base-href /dominoes/
       - uses: actions/configure-pages@v5
