@@ -109,109 +109,112 @@ class _BoardScreenState extends State<BoardScreen> {
     ];
     final focus = others.contains(engine.current) ? engine.current : others.first;
     return Scaffold(
-      body: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: AppColors.bgGradient),
-        ),
-        child: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              GameTopBar(
-                onExit: () => Navigator.of(context).maybePop(),
-                leftName: engine.players[widget.me].name,
-                leftScore: engine.players[widget.me].score,
-                leftActive: myTurn,
-                rightName: engine.players[focus].name,
-                rightScore: engine.players[focus].score,
-                rightActive: engine.current == focus,
-                round: engine.round,
-                target: engine.targetScore,
-                boneyard: engine.boneyard.length,
-              ),
-              OpponentRacks(players: engine.players, me: widget.me, current: engine.current),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
-                  child: FeltTable(child: Center(child: ChainBoard(chain: engine.chain))),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                child: Row(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            GameTopBar(
+              onExit: () => Navigator.of(context).maybePop(),
+              leftName: engine.players[widget.me].name,
+              leftScore: engine.players[widget.me].score,
+              leftActive: myTurn,
+              rightName: engine.players[focus].name,
+              rightScore: engine.players[focus].score,
+              rightActive: engine.current == focus,
+              round: engine.round,
+              target: engine.targetScore,
+              boneyard: engine.boneyard.length,
+            ),
+            Expanded(
+              child: FeltBackground(
+                child: Column(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: myTurn ? AppColors.accent : Colors.white.withValues(alpha: 0.16),
-                        borderRadius: BorderRadius.circular(20),
+                    OpponentRacks(players: engine.players, me: widget.me, current: engine.current),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+                        child: Center(child: ChainBoard(chain: engine.chain)),
                       ),
-                      child: Text(
-                        myTurn ? S.t('yourTurn') : S.t('theirTurn'),
-                        style: TextStyle(
-                          fontFamily: AppFonts.body,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          color: myTurn ? AppColors.ink : Colors.white,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 2, 16, 0),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: myTurn ? AppColors.accent : Colors.black.withValues(alpha: 0.22),
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: Text(
+                              myTurn ? S.t('yourTurn') : S.t('theirTurn'),
+                              style: TextStyle(
+                                fontFamily: AppFonts.body,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                                color: myTurn ? AppColors.ink : Colors.white,
+                              ),
+                            ),
+                          ),
+                          const Spacer(),
+                          Text(
+                            '${engine.players[widget.me].hand.length} ${S.t('tiles')}',
+                            style: TextStyle(fontFamily: AppFonts.body, fontSize: 11.5, color: Colors.white.withValues(alpha: 0.88)),
+                          ),
+                        ],
+                      ),
+                    ),
+                    HandRow(
+                      tiles: engine.players[widget.me].hand,
+                      selected: selected,
+                      canPlay: engine.canPlay,
+                      onTap: (tile) => setState(() => selected = selected == tile ? null : tile),
+                    ),
+                    if (selected != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
+                        child: Row(
+                          children: [
+                            Expanded(child: _EndButton(label: S.t('left'), onTap: () => _play(selected!, true))),
+                            const SizedBox(width: 10),
+                            Expanded(child: _EndButton(label: S.t('right'), onTap: () => _play(selected!, false))),
+                          ],
+                        ),
+                      )
+                    else if (myTurn && (engine.mustDraw || engine.mustPass))
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
+                        child: SizedBox(
+                          height: 46,
+                          child: FilledButton(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppColors.accent,
+                              foregroundColor: AppColors.ink,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                            ),
+                            onPressed: () {
+                              setState(() {
+                                if (engine.mustDraw) {
+                                  engine.draw();
+                                } else {
+                                  engine.pass();
+                                }
+                              });
+                              _afterMove();
+                            },
+                            child: Text(
+                              engine.mustDraw ? S.t('draw') : S.t('pass'),
+                              style: TextStyle(fontFamily: AppFonts.body, fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.ink),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      '${engine.players[widget.me].hand.length} ${S.t('tiles')}',
-                      style: TextStyle(fontFamily: AppFonts.body, fontSize: 11.5, color: AppColors.muted),
-                    ),
+                    const SizedBox(height: 8),
                   ],
                 ),
               ),
-              HandRow(
-                tiles: engine.players[widget.me].hand,
-                selected: selected,
-                canPlay: engine.canPlay,
-                onTap: (tile) => setState(() => selected = selected == tile ? null : tile),
-              ),
-              if (selected != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
-                  child: Row(
-                    children: [
-                      Expanded(child: _EndButton(label: S.t('left'), onTap: () => _play(selected!, true))),
-                      const SizedBox(width: 10),
-                      Expanded(child: _EndButton(label: S.t('right'), onTap: () => _play(selected!, false))),
-                    ],
-                  ),
-                )
-              else if (myTurn && (engine.mustDraw || engine.mustPass))
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 8),
-                  child: SizedBox(
-                    height: 46,
-                    child: FilledButton(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.accent,
-                        foregroundColor: AppColors.ink,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                      ),
-                      onPressed: () {
-                        setState(() {
-                          if (engine.mustDraw) {
-                            engine.draw();
-                          } else {
-                            engine.pass();
-                          }
-                        });
-                        _afterMove();
-                      },
-                      child: Text(
-                        engine.mustDraw ? S.t('draw') : S.t('pass'),
-                        style: TextStyle(fontFamily: AppFonts.body, fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.ink),
-                      ),
-                    ),
-                  ),
-                ),
-              const SizedBox(height: 10),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

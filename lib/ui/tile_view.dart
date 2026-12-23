@@ -36,16 +36,16 @@ class TileSkin {
 class TileSkins {
   /// Plain white piece with crisp black pips - the reference look.
   static const felt = TileSkin(
-    face: Color(0xFFFFFFFF),
-    faceEnd: Color(0xFFF4F4F4),
-    edge: Color(0xFFD2D2D2),
-    pip: Color(0xFF0F0F0F),
+    face: Color(0xFFF3EEEB),
+    faceEnd: Color(0xFFEDE7E2),
+    edge: Color(0xFFDAD3CE),
+    pip: Color(0xFF101010),
     pipGlow: Color(0xFFFFFFFF),
-    radiusFactor: 0.075,
+    radiusFactor: 0.085,
     pipScale: 1.0,
-    dividerAlpha: 0.24,
-    shadowBlur: 7,
-    shadowAlpha: 0.22,
+    dividerAlpha: 0.18,
+    shadowBlur: 6,
+    shadowAlpha: 0.28,
     engraved: false,
     glowPips: false,
   );
@@ -270,8 +270,8 @@ class _TilePainter extends CustomPainter {
 
   void _drawFace(Canvas canvas, Rect rect, int value, Color pipColor) {
     final pips = _pips[value] ?? const [];
-    final radius = rect.shortestSide * 0.072 * skin.pipScale;
-    final inner = rect.deflate(rect.shortestSide * 0.16);
+    final radius = rect.shortestSide * 0.079 * skin.pipScale;
+    final inner = rect.deflate(rect.shortestSide * 0.145);
     for (final p in pips) {
       final c = Offset(inner.left + inner.width * p.dx, inner.top + inner.height * p.dy);
       if (skin.glowPips) {

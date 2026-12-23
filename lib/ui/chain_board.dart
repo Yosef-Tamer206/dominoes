@@ -3,8 +3,9 @@ import '../theme.dart';
 import '../game/engine.dart';
 import 'tile_view.dart';
 
-/// Lays the chain out like a real domino snake: tiles end to end, a new row when
-/// the line runs out of width, doubles standing perpendicular, open ends marked.
+/// Lays the chain out the way pieces sit on a real table: tiles flush end to end
+/// inside a row (a hairline seam, never a gap), a new row when the line runs out
+/// of width, doubles standing across the line, and both open ends marked.
 class ChainBoard extends StatelessWidget {
   const ChainBoard({super.key, required this.chain, this.maxRows = 6});
 
@@ -16,90 +17,92 @@ class ChainBoard extends StatelessWidget {
     if (chain.isEmpty) {
       return Text(
         'ابدأ بأي حجر',
-        style: TextStyle(fontFamily: AppFonts.body, fontSize: 13, color: AppColors.muted),
+        style: TextStyle(fontFamily: AppFonts.body, fontSize: 13, color: Colors.white.withValues(alpha: 0.92)),
       );
     }
     return LayoutBuilder(
       builder: (context, constraints) {
-        final width = constraints.maxWidth;
+        final maxWidth = constraints.maxWidth;
         final maxHeight = constraints.maxHeight;
-        var unit = 34.0;
+        var unit = 40.0;
         var rows = <List<int>>[];
-        for (var u = 36.0; u >= 11; u -= 1.0) {
-          rows = _split(width, u);
+        var rowGap = unit * 0.2;
+        for (var u = 46.0; u >= 10.0; u -= 0.5) {
           unit = u;
-          final needed = rows.length * u * 2 + (rows.length - 1) * u * 0.55 + u * 0.9;
+          rowGap = u * 0.2;
+          rows = _split(maxWidth - u * 1.3, u);
+          final needed = rows.length * (u * 2) + (rows.length - 1) * rowGap;
           if (rows.length <= maxRows && needed <= maxHeight) break;
         }
-        final double rowGap = unit * 0.55;
+        final band = unit * 2;
+        final seam = unit * 0.055;
+        final rtl = Directionality.of(context) == TextDirection.rtl;
         return SizedBox(
-          width: width,
+          width: maxWidth,
           child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var r = 0; r < rows.length; r++) ...[
-              SizedBox(
-                height: unit * 2,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    for (final i in rows[r])
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: unit * 0.16),
-                        child: _slot(i, unit, flip: false),
-                      ),
-                  ],
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var r = 0; r < rows.length; r++) ...[
+                SizedBox(
+                  height: band,
+                  child: Directionality(
+                    // Serpentine: each row starts where the row above ended, so
+                    // the chain reads as one continuous line.
+                    textDirection: (rtl ? r.isEven : r.isOdd) ? TextDirection.rtl : TextDirection.ltr,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        if (r == 0) ...[
+                          _openEnd(chain.first.a, unit),
+                          SizedBox(width: unit * 0.2),
+                        ],
+                        for (final i in rows[r]) ...[
+                          TileView(
+                            tile: chain[i],
+                            width: unit,
+                            vertical: chain[i].isDouble,
+                            skin: AppColors.tileSkin,
+                          ),
+                          if (i != chain.length - 1) SizedBox(width: seam),
+                        ],
+                        if (r == rows.length - 1) ...[
+                          SizedBox(width: unit * 0.2),
+                          _openEnd(chain.last.b, unit),
+                        ],
+                      ],
+                    ),
+                  ),
                 ),
-              ),
-              if (r != rows.length - 1) SizedBox(height: rowGap),
+                if (r != rows.length - 1) SizedBox(height: rowGap),
+              ],
             ],
-          ],
-        ),
+          ),
         );
       },
     );
   }
 
-  Widget _slot(int index, double unit, {required bool flip}) {
-    final tile = chain[index];
-    final isLeftEnd = index == 0;
-    final isRightEnd = index == chain.length - 1;
-    final openValue = isLeftEnd ? chain.first.a : (isRightEnd ? chain.last.b : null);
-    final body = Stack(
-      clipBehavior: Clip.none,
-      alignment: Alignment.center,
-      children: [
-        TileView(
-          tile: tile,
-          width: unit,
-          vertical: tile.isDouble,
-          flip: flip,
-          skin: AppColors.tileSkin,
+  Widget _openEnd(int value, double unit) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: unit * 0.19, vertical: unit * 0.07),
+      decoration: BoxDecoration(
+        color: AppColors.accent,
+        borderRadius: BorderRadius.circular(unit * 0.36),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.20), blurRadius: 3, offset: const Offset(0, 1))],
+      ),
+      child: Text(
+        '$value',
+        style: TextStyle(
+          fontFamily: AppFonts.latin,
+          fontSize: unit * 0.34,
+          fontWeight: FontWeight.w800,
+          color: const Color(0xFF15230B),
+          height: 1.05,
         ),
-        if (isLeftEnd || isRightEnd)
-          Positioned(
-            top: -unit * 0.62,
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: unit * 0.22, vertical: unit * 0.04),
-              decoration: BoxDecoration(
-                color: AppColors.accent,
-                borderRadius: BorderRadius.circular(unit * 0.3),
-              ),
-              child: Text(
-                '$openValue',
-                style: TextStyle(
-                  fontFamily: AppFonts.latin,
-                  fontSize: unit * 0.36,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.ink,
-                ),
-              ),
-            ),
-          ),
-      ],
+      ),
     );
-    return body;
   }
 
   List<List<int>> _split(double width, double unit) {
@@ -107,16 +110,14 @@ class ChainBoard extends StatelessWidget {
     var row = <int>[];
     var used = 0.0;
     for (var i = 0; i < chain.length; i++) {
-      final tile = chain[i];
-      final w = tile.isDouble ? unit : unit * 2;
-      final pad = unit * 0.32;
-      if (row.isNotEmpty && used + w + pad > width) {
+      final w = chain[i].isDouble ? unit : unit * 2;
+      if (row.isNotEmpty && used + w > width) {
         rows.add(row);
         row = <int>[];
         used = 0;
       }
       row.add(i);
-      used += w + pad;
+      used += w;
     }
     if (row.isNotEmpty) rows.add(row);
     return rows;
