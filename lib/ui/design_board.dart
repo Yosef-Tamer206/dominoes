@@ -32,7 +32,7 @@ class DesignBoard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               SizedBox(
-                width: 380,
+                width: 424,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -64,18 +64,31 @@ class DesignBoard extends StatelessWidget {
                     ),
                     const SizedBox(height: 26),
                     Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        TileView(tile: const Tile(6, 6), width: 54, vertical: true, skin: AppColors.tileSkin),
-                        const SizedBox(width: 12),
-                        TileView(tile: const Tile(0, 5), width: 54, skin: AppColors.tileSkin),
-                        const SizedBox(width: 12),
-                        TileView(tile: const Tile(3, 1), width: 54, skin: AppColors.tileSkin),
-                        const SizedBox(width: 12),
-                        TileView(tile: const Tile(2, 4), width: 54, skin: AppColors.tileSkin),
+                        TileView(tile: const Tile(6, 6), width: 62, vertical: true, skin: AppColors.tileSkin),
+                        const SizedBox(width: 14),
+                        TileView(tile: const Tile(0, 5), width: 62, skin: AppColors.tileSkin),
+                        const SizedBox(width: 14),
+                        TileView(tile: const Tile(3, 1), width: 62, skin: AppColors.tileSkin),
                       ],
                     ),
-                    const SizedBox(height: 12),
-                    Text('٦|٦ مزدوج · ٠|٥ بطرف فاضي · ٣|١ · ٢|٤',
+                    const SizedBox(height: 18),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        TileView(tile: const Tile(2, 4), width: 62, skin: AppColors.tileSkin),
+                        const SizedBox(width: 14),
+                        TileView(tile: const Tile(6, 3), width: 62, skin: AppColors.tileSkin),
+                        const SizedBox(width: 14),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: TileView(tile: const Tile(4, 2), width: 62, selected: true, skin: AppColors.tileSkin),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Text('٦|٦ مزدوج · ٠|٥ بطرف فاضي · ٣|١ · ٢|٤ · ٦|٣ · ٤|٢ مختار (مرفوع)',
                         style: TextStyle(fontFamily: AppFonts.body, fontSize: 11.5, color: AppColors.muted)),
                   ],
                 ),

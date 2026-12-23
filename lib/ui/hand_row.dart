@@ -16,11 +16,11 @@ class HandRow extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final n = tiles.isEmpty ? 1 : tiles.length;
-        const gap = 6.0;
+        const gap = 10.0;
         final available = constraints.maxWidth - 36 - (n - 1) * gap;
-        final unit = (available / n).clamp(16.0, 44.0);
+        final unit = (available / n).clamp(18.0, 52.0);
         return SizedBox(
-          height: unit * 2.12 + 28,
+          height: unit * 2 + 30,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(18, 20, 18, 8),
             child: Row(
@@ -34,6 +34,8 @@ class HandRow extends StatelessWidget {
                       child: TileView(
                         tile: tile,
                         width: unit,
+                        vertical: true,
+                        dim: !canPlay(tile),
                         selected: selected == tile,
                         playable: canPlay(tile),
                       ),

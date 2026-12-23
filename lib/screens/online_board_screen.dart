@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../i18n.dart';
 import '../theme.dart';
 import '../game/engine.dart';
-import '../ui/tile_view.dart';
 import '../ui/chain_board.dart';
 import '../ui/hand_row.dart';
 import '../data/room_service.dart';

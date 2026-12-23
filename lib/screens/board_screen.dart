@@ -3,9 +3,9 @@ import '../i18n.dart';
 import '../theme.dart';
 import '../game/engine.dart';
 import '../game/ai.dart';
-import '../ui/tile_view.dart';
 import '../ui/chain_board.dart';
 import '../ui/hand_row.dart';
+import '../ui/felt.dart';
 import 'result_screen.dart';
 
 class BoardScreen extends StatefulWidget {
@@ -103,102 +103,64 @@ class _BoardScreenState extends State<BoardScreen> {
   @override
   Widget build(BuildContext context) {
     final myTurn = engine.current == widget.me && !engine.roundOver;
+    final others = [
+      for (var i = 0; i < engine.players.length; i++)
+        if (i != widget.me) i
+    ];
+    final focus = others.contains(engine.current) ? engine.current : others.first;
     return Scaffold(
       body: DecoratedBox(
-        decoration: BoxDecoration(color: AppColors.bg),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: AppColors.bgGradient),
+        ),
         child: SafeArea(
+          bottom: false,
           child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, 10, 18, 0),
-                child: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () => Navigator.of(context).maybePop(),
-                      child: Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(color: AppColors.surface, shape: BoxShape.circle, border: Border.all(color: AppColors.line)),
-                        child: Icon(Icons.close_rounded, size: 17, color: AppColors.muted),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    _Chip(text: '${S.t('round')} ${engine.round}'),
-                    const Spacer(),
-                    _ScoreChip(
-                      name: S.t('you'),
-                      score: engine.players[widget.me].score,
-                      active: engine.current == widget.me,
-                    ),
-                  ],
-                ),
+              GameTopBar(
+                onExit: () => Navigator.of(context).maybePop(),
+                leftName: engine.players[widget.me].name,
+                leftScore: engine.players[widget.me].score,
+                leftActive: myTurn,
+                rightName: engine.players[focus].name,
+                rightScore: engine.players[focus].score,
+                rightActive: engine.current == focus,
+                round: engine.round,
+                target: engine.targetScore,
+                boneyard: engine.boneyard.length,
               ),
-              const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                child: Row(
-                  children: [
-                    for (var i = 0; i < engine.players.length; i++)
-                      if (i != widget.me)
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsetsDirectional.only(end: 8),
-                            child: _Opponent(
-                              name: engine.players[i].name,
-                              count: engine.players[i].hand.length,
-                              score: engine.players[i].score,
-                              active: engine.current == i,
-                            ),
-                          ),
-                        ),
-                  ],
-                ),
-              ),
+              OpponentRacks(players: engine.players, me: widget.me, current: engine.current),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 0),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(26),
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [AppColors.table, AppColors.tableEnd],
-                      ),
-                      border: Border.all(color: AppColors.line),
-                      boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.5), blurRadius: 26, offset: const Offset(0, 12))],
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(14, 26, 14, 14),
-                      child: Center(
-                        child: ChainBoard(chain: engine.chain),
-                      ),
-                    ),
-                  ),
+                  padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
+                  child: FeltTable(child: Center(child: ChainBoard(chain: engine.chain))),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 12, 18, 0),
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                 child: Row(
                   children: [
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(
-                        color: myTurn ? AppColors.accent : AppColors.surface,
+                        color: myTurn ? AppColors.accent : Colors.white.withValues(alpha: 0.16),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         myTurn ? S.t('yourTurn') : S.t('theirTurn'),
                         style: TextStyle(
                           fontFamily: AppFonts.body,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                          color: myTurn ? AppColors.ink : AppColors.muted,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: myTurn ? AppColors.ink : Colors.white,
                         ),
                       ),
                     ),
                     const Spacer(),
-                    Text('${S.t('boneyard')} · ${engine.boneyard.length}', style: TextStyle(fontFamily: AppFonts.body, fontSize: 11, color: AppColors.muted)),
+                    Text(
+                      '${engine.players[widget.me].hand.length} ${S.t('tiles')}',
+                      style: TextStyle(fontFamily: AppFonts.body, fontSize: 11.5, color: AppColors.muted),
+                    ),
                   ],
                 ),
               ),
@@ -226,9 +188,9 @@ class _BoardScreenState extends State<BoardScreen> {
                     height: 46,
                     child: FilledButton(
                       style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.surfaceHigh,
-                        foregroundColor: AppColors.text,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        backgroundColor: AppColors.accent,
+                        foregroundColor: AppColors.ink,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       ),
                       onPressed: () {
                         setState(() {
@@ -240,7 +202,10 @@ class _BoardScreenState extends State<BoardScreen> {
                         });
                         _afterMove();
                       },
-                      child: Text(engine.mustDraw ? S.t('draw') : S.t('pass'), style: TextStyle(fontFamily: AppFonts.body, fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.text)),
+                      child: Text(
+                        engine.mustDraw ? S.t('draw') : S.t('pass'),
+                        style: TextStyle(fontFamily: AppFonts.body, fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.ink),
+                      ),
                     ),
                   ),
                 ),
@@ -253,84 +218,240 @@ class _BoardScreenState extends State<BoardScreen> {
   }
 }
 
-class _Chip extends StatelessWidget {
-  const _Chip({required this.text});
-  final String text;
+/// Dark green header: home, both players with scores, round and target, boneyard.
+class GameTopBar extends StatelessWidget {
+  const GameTopBar({
+    super.key,
+    required this.onExit,
+    required this.leftName,
+    required this.leftScore,
+    required this.leftActive,
+    required this.rightName,
+    required this.rightScore,
+    required this.rightActive,
+    required this.round,
+    required this.target,
+    required this.boneyard,
+  });
+
+  final VoidCallback onExit;
+  final String leftName;
+  final int leftScore;
+  final bool leftActive;
+  final String rightName;
+  final int rightScore;
+  final bool rightActive;
+  final int round;
+  final int target;
+  final int boneyard;
 
   @override
   Widget build(BuildContext context) {
+    final top = Color.lerp(AppColors.table, Colors.black, 0.58)!;
+    final bottom = Color.lerp(AppColors.table, Colors.black, 0.68)!;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.line)),
-      child: Text(text, style: TextStyle(fontFamily: AppFonts.body, fontSize: 11.5, color: AppColors.muted)),
-    );
-  }
-}
-
-class _ScoreChip extends StatelessWidget {
-  const _ScoreChip({required this.name, required this.score, required this.active});
-  final String name;
-  final int score;
-  final bool active;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: active ? AppColors.accent.withValues(alpha: 0.16) : AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: active ? AppColors.accent.withValues(alpha: 0.5) : AppColors.line),
+        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [top, bottom]),
+        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.28), blurRadius: 12, offset: const Offset(0, 4))],
       ),
+      padding: const EdgeInsets.fromLTRB(8, 10, 8, 12),
       child: Row(
-        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(name, style: TextStyle(fontFamily: AppFonts.body, fontSize: 10.5, color: AppColors.muted)),
-          const SizedBox(width: 6),
-          Text('$score', style: latinStyle(12, weight: FontWeight.w700, color: active ? AppColors.accent : AppColors.text)),
+          _SquareButton(icon: Icons.home_rounded, onTap: onExit),
+          const SizedBox(width: 8),
+          Expanded(child: _PlayerBlock(name: leftName, score: leftScore, active: leftActive, alignEnd: false)),
+          _RoundBlock(round: round, target: target),
+          Expanded(child: _PlayerBlock(name: rightName, score: rightScore, active: rightActive, alignEnd: true)),
+          const SizedBox(width: 8),
+          _BoneyardBadge(count: boneyard),
         ],
       ),
     );
   }
 }
 
-class _Opponent extends StatelessWidget {
-  const _Opponent({required this.name, required this.count, required this.active, this.score = 0});
-  final String name;
-  final int count;
-  final int score;
-  final bool active;
+class _SquareButton extends StatelessWidget {
+  const _SquareButton({required this.icon, required this.onTap});
+  final IconData icon;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: active ? AppColors.surfaceHigh : AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: active ? AppColors.accent.withValues(alpha: 0.5) : AppColors.line),
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(10),
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 6, offset: const Offset(0, 2))],
+        ),
+        child: Icon(icon, size: 19, color: AppColors.ink),
       ),
-      child: Row(
+    );
+  }
+}
+
+class _PlayerBlock extends StatelessWidget {
+  const _PlayerBlock({required this.name, required this.score, required this.active, required this.alignEnd});
+  final String name;
+  final int score;
+  final bool active;
+  final bool alignEnd;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          name,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontFamily: AppFonts.body,
+            fontSize: 12.5,
+            fontWeight: FontWeight.w700,
+            color: active ? AppColors.accent : Colors.white,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Container(
+          height: 22,
+          width: 58,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.32),
+            borderRadius: BorderRadius.circular(11),
+            border: Border.all(color: active ? AppColors.accent : Colors.white.withValues(alpha: 0.16)),
+          ),
+          child: Text('$score', style: latinStyle(12, weight: FontWeight.w800, color: Colors.white)),
+        ),
+      ],
+    );
+  }
+}
+
+class _RoundBlock extends StatelessWidget {
+  const _RoundBlock({required this.round, required this.target});
+  final int round;
+  final int target;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
+          Text(
+            '${S.t('round')} $round',
+            style: TextStyle(fontFamily: AppFonts.body, fontSize: 12.5, fontWeight: FontWeight.w700, color: Colors.white),
+          ),
+          const SizedBox(height: 4),
           Container(
-            width: 30,
-            height: 30,
+            height: 22,
+            padding: const EdgeInsets.symmetric(horizontal: 10),
             alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: active ? AppColors.accent.withValues(alpha: 0.18) : AppColors.surfaceHigh,
+            decoration: BoxDecoration(color: AppColors.accent, borderRadius: BorderRadius.circular(11)),
+            child: Text('$target', style: latinStyle(12, weight: FontWeight.w800, color: AppColors.ink)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BoneyardBadge extends StatelessWidget {
+  const _BoneyardBadge({required this.count});
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 13,
+          height: 22,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(2),
+          ),
+          child: Center(
+            child: Container(width: 13, height: 1, color: Colors.black.withValues(alpha: 0.35)),
+          ),
+        ),
+        const SizedBox(height: 3),
+        Container(
+          width: 30,
+          height: 18,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.32), borderRadius: BorderRadius.circular(9)),
+          child: Text('$count', style: latinStyle(11, weight: FontWeight.w800, color: Colors.white)),
+        ),
+      ],
+    );
+  }
+}
+
+/// Each opponent's rack, drawn as small face-down tiles with their name and count.
+class OpponentRacks extends StatelessWidget {
+  const OpponentRacks({super.key, required this.players, required this.me, required this.current});
+  final List<Player> players;
+  final int me;
+  final int current;
+
+  @override
+  Widget build(BuildContext context) {
+    final others = [
+      for (var i = 0; i < players.length; i++)
+        if (i != me) i
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final i in others)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (var k = 0; k < players[i].hand.length.clamp(0, 7); k++)
+                        Container(
+                          width: 20,
+                          height: 10,
+                          margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(2),
+                            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 3, offset: const Offset(0, 1))],
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    '${players[i].name} · ${players[i].hand.length}',
+                    style: TextStyle(
+                      fontFamily: AppFonts.body,
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w600,
+                      color: current == i ? AppColors.accent : Colors.white.withValues(alpha: 0.85),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            child: Icon(Icons.layers_rounded, size: 14, color: active ? AppColors.accent : AppColors.muted),
-          ),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: AppFonts.body, fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.text)),
-              Text('$count ${S.t('tiles')} · $score', style: TextStyle(fontFamily: AppFonts.body, fontSize: 9.5, color: AppColors.muted)),
-            ],
-          ),
         ],
       ),
     );

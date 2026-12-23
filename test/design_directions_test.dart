@@ -36,7 +36,7 @@ void main() {
       number: '1',
       title: 'كلوب دافئ',
       subtitle: 'جوخ أخضر عميق، كريمي وذهبي، وعناوين بخط سيريف.',
-      tileNote: 'حجر كريمي سميك، حواف مشطوفة، نقط محفورة بظل خفيف، فاصل رفيع، والاختيار بيرفع الحجر بظل دافي.',
+      tileNote: 'حجر عاجي ٢:١، حواف مشطوفة، نقط محفورة بحجم واحد وهوامش متساوية، فاصل واضح، ظل دافي، والاختيار بيرفع الحجر مش بينوّر.',
     ));
     await tester.pump(const Duration(milliseconds: 300));
     await expectLater(find.byType(DesignBoard), matchesGoldenFile('goldens/design-1-club.png'));
@@ -50,7 +50,7 @@ void main() {
       number: '2',
       title: 'ورق فاتح',
       subtitle: 'أوف-وايت نظيف، حبر فحمي، ولمسة لون واحدة.',
-      tileNote: 'حجر أبيض مسطّح، حواف حادة، نقط مطبوعة صغيرة، فاصل شعري، وظل خفيف جدًا.',
+      tileNote: 'حجر أبيض ٢:١، حواف نضيفة، نقط مطبوعة بحجم واحد، فاصل شعري، ظل خفيف، والاختيار بيرفع الحجر لفوق.',
     ));
     await tester.pump(const Duration(milliseconds: 300));
     await expectLater(find.byType(DesignBoard), matchesGoldenFile('goldens/design-2-light.png'));
@@ -64,7 +64,7 @@ void main() {
       number: '3',
       title: 'تدرّج جسور',
       subtitle: 'كحلي إلى بنفسجي، كروت زجاجية، ولمسة بنفسجية قوية.',
-      tileNote: 'حجر داكن زجاجي، حواف دائرية كبيرة، نقط متوهجة، وحدود بنفسجية، والاختيار بيلمع.',
+      tileNote: 'حجر بنفسجي ٢:١، حد بنفسجي لامع، نقط فاتحة متوهجة بحجم واحد، فاصل خفيف، ظل عميق، والاختيار بيرفع الحجر.',
     ));
     await tester.pump(const Duration(milliseconds: 300));
     await expectLater(find.byType(DesignBoard), matchesGoldenFile('goldens/design-3-bold.png'));

@@ -139,35 +139,16 @@ class _HeroTiles extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 190,
-      child: Stack(
-        alignment: Alignment.center,
+      height: 176,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Transform.rotate(
-            angle: -0.26,
-            child: const Opacity(opacity: 0.35, child: TileView(tile: Tile(5, 2), width: 58)),
-          ),
-          Transform.translate(
-            offset: const Offset(0, -14),
-            child: Transform.rotate(
-              angle: 0.05,
-              child: const TileView(tile: Tile(6, 6), width: 66),
-            ),
-          ),
-          Transform.translate(
-            offset: const Offset(58, 26),
-            child: Transform.rotate(
-              angle: 0.34,
-              child: const Opacity(opacity: 0.55, child: TileView(tile: Tile(3, 1), width: 58)),
-            ),
-          ),
-          Transform.translate(
-            offset: const Offset(-62, 30),
-            child: Transform.rotate(
-              angle: -0.42,
-              child: const Opacity(opacity: 0.25, child: TileView(tile: Tile(2, 4), width: 52)),
-            ),
-          ),
+          TileView(tile: const Tile(6, 6), width: 54, vertical: true),
+          const SizedBox(width: 16),
+          const TileView(tile: const Tile(5, 2), width: 54),
+          const SizedBox(width: 16),
+          const TileView(tile: const Tile(0, 3), width: 54),
         ],
       ),
     );

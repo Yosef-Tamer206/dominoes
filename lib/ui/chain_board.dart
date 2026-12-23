@@ -22,14 +22,16 @@ class ChainBoard extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
+        final maxHeight = constraints.maxHeight;
         var unit = 34.0;
         var rows = <List<int>>[];
-        for (var u = 36.0; u >= 12; u -= 1.5) {
+        for (var u = 36.0; u >= 11; u -= 1.0) {
           rows = _split(width, u);
           unit = u;
-          if (rows.length <= maxRows) break;
+          final needed = rows.length * u * 2 + (rows.length - 1) * u * 0.55 + u * 0.9;
+          if (rows.length <= maxRows && needed <= maxHeight) break;
         }
-        final double rowGap = unit * 0.18;
+        final double rowGap = unit * 0.55;
         return SizedBox(
           width: width,
           child: Column(
@@ -38,13 +40,13 @@ class ChainBoard extends StatelessWidget {
           children: [
             for (var r = 0; r < rows.length; r++) ...[
               SizedBox(
-                height: unit * 2.12,
+                height: unit * 2,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     for (final i in rows[r])
                       Padding(
-                        padding: EdgeInsets.symmetric(horizontal: unit * 0.045),
+                        padding: EdgeInsets.symmetric(horizontal: unit * 0.16),
                         child: _slot(i, unit, flip: false),
                       ),
                   ],
@@ -71,7 +73,7 @@ class ChainBoard extends StatelessWidget {
         TileView(
           tile: tile,
           width: unit,
-          vertical: !tile.isDouble,
+          vertical: tile.isDouble,
           flip: flip,
           skin: AppColors.tileSkin,
         ),
@@ -106,8 +108,8 @@ class ChainBoard extends StatelessWidget {
     var used = 0.0;
     for (var i = 0; i < chain.length; i++) {
       final tile = chain[i];
-      final w = tile.isDouble ? unit : unit * 2.12;
-      final pad = unit * 0.09;
+      final w = tile.isDouble ? unit : unit * 2;
+      final pad = unit * 0.32;
       if (row.isNotEmpty && used + w + pad > width) {
         rows.add(row);
         row = <int>[];

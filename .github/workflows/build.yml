@@ -31,7 +31,30 @@ jobs:
           rm -f test/widget_test.dart
       - run: flutter pub get
       - run: flutter analyze --no-fatal-infos
+      - name: Add INTERNET permission to the main manifest
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          perm = '<uses-permission android:name="android.permission.INTERNET"/>'
+          if 'android.permission.INTERNET' not in s:
+              s = s.replace('<application', perm + '\n    <application', 1)
+              p.write_text(s)
+          print(s)
+          PY
       - run: flutter build apk --release
+      - name: Verify release APK can reach the network and carries the backend config
+        run: |
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          echo "--- permissions in release manifest ---"
+          unzip -p "$APK" AndroidManifest.xml | strings -el | grep -i "permission" || true
+          unzip -p "$APK" AndroidManifest.xml | strings -el | grep -qi "android.permission.INTERNET" || (echo "FAIL: INTERNET permission missing from release manifest" && exit 1)
+          echo "--- backend config inside the release binary ---"
+          unzip -p "$APK" lib/arm64-v8a/libapp.so | strings | grep -c "gydljtimkunlybixyrqu" || true
+          unzip -p "$APK" lib/arm64-v8a/libapp.so | strings | grep -q "gydljtimkunlybixyrqu" || (echo "FAIL: Supabase URL missing from release binary" && exit 1)
+          unzip -p "$APK" lib/arm64-v8a/libapp.so | strings | grep -q "sb_publishable_" || (echo "FAIL: Supabase key missing from release binary" && exit 1)
+          echo "OK: INTERNET permission and Supabase config present in the release APK"
       - name: Publish APK
         uses: softprops/action-gh-release@v2
         with:

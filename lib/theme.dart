@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'ui/tile_view.dart';
 
-enum DesignDirection { amber, club, light, bold }
+enum DesignDirection { felt, amber, club, light, bold }
+
+/// How the playing surface is painted.
+enum TableTexture { felt, wood, marble, gradient, plain }
 
 class DesignPalette {
   const DesignPalette({
@@ -52,6 +55,34 @@ class DesignPalette {
   final double radius;
   final FontWeight titleWeight;
 }
+
+
+/// 0 - green felt: the direction he picked from his reference screenshot.
+/// Bright felt table, plain white tiles with crisp black pips, gold accent.
+const feltPalette = DesignPalette(
+  ink: Color(0xFF10230C),
+  bg: Color(0xFF2E7A20),
+  surface: Color(0x33000000),
+  surfaceHigh: Color(0x33FFFFFF),
+  line: Color(0x33FFFFFF),
+  text: Color(0xFFFFFFFF),
+  muted: Color(0xFFCFE6C4),
+  accent: Color(0xFFFFC531),
+  accentDeep: Color(0xFFE0A616),
+  tile: Color(0xFFFFFFFF),
+  tileEdge: Color(0xFFD9D9D9),
+  pip: Color(0xFF101010),
+  table: Color(0xFF57A32C),
+  tableEnd: Color(0xFF478C24),
+  good: Color(0xFF8BE07A),
+  bgGradient: [Color(0xFF3A8F24), Color(0xFF236217)],
+  displayFont: 'Cairo',
+  displayFontLatin: 'Inter',
+  bodyFont: 'Cairo',
+  latinFont: 'Inter',
+  radius: 16,
+  titleWeight: FontWeight.w800,
+);
 
 /// 1 - warm club: deep green felt, cream and gold, serif titles.
 const clubPalette = DesignPalette(
@@ -158,6 +189,7 @@ const amberPalette = DesignPalette(
 );
 
 const Map<DesignDirection, DesignPalette> kPalettes = {
+  DesignDirection.felt: feltPalette,
   DesignDirection.amber: amberPalette,
   DesignDirection.club: clubPalette,
   DesignDirection.light: lightPalette,
@@ -170,32 +202,32 @@ class AppFonts {
   static String latin = 'Inter';
 }
 
-DesignPalette kCurrentPalette = amberPalette;
+DesignPalette kCurrentPalette = feltPalette;
 
 class AppColors {
-  static Color ink = amberPalette.ink;
-  static Color bg = amberPalette.bg;
-  static Color surface = amberPalette.surface;
-  static Color surfaceHigh = amberPalette.surfaceHigh;
-  static Color line = amberPalette.line;
-  static Color text = amberPalette.text;
-  static Color muted = amberPalette.muted;
-  static Color accent = amberPalette.accent;
-  static Color accentDeep = amberPalette.accentDeep;
-  static Color tile = amberPalette.tile;
-  static Color tileEdge = amberPalette.tileEdge;
-  static Color pip = amberPalette.pip;
-  static Color table = amberPalette.table;
-  static Color tableEnd = amberPalette.tableEnd;
-  static Color good = amberPalette.good;
-  static List<Color> bgGradient = amberPalette.bgGradient;
-  static double radius = amberPalette.radius;
-  static TileSkin tileSkin = TileSkins.classic;
-  static String displayLatin = amberPalette.displayFontLatin;
-  static FontWeight titleWeight = amberPalette.titleWeight;
+  static Color ink = feltPalette.ink;
+  static Color bg = feltPalette.bg;
+  static Color surface = feltPalette.surface;
+  static Color surfaceHigh = feltPalette.surfaceHigh;
+  static Color line = feltPalette.line;
+  static Color text = feltPalette.text;
+  static Color muted = feltPalette.muted;
+  static Color accent = feltPalette.accent;
+  static Color accentDeep = feltPalette.accentDeep;
+  static Color tile = feltPalette.tile;
+  static Color tileEdge = feltPalette.tileEdge;
+  static Color pip = feltPalette.pip;
+  static Color table = feltPalette.table;
+  static Color tableEnd = feltPalette.tableEnd;
+  static Color good = feltPalette.good;
+  static List<Color> bgGradient = feltPalette.bgGradient;
+  static double radius = feltPalette.radius;
+  static TileSkin tileSkin = TileSkins.felt;
+  static TableTexture texture = TableTexture.felt;
+  static String displayLatin = feltPalette.displayFontLatin;
+  static FontWeight titleWeight = feltPalette.titleWeight;
 
-  static void apply(DesignDirection direction) {
-    final p = kPalettes[direction]!;
+  static void applyPalette(DesignPalette p, {TableTexture texture = TableTexture.felt}) {
     kCurrentPalette = p;
     ink = p.ink;
     bg = p.bg;
@@ -214,17 +246,27 @@ class AppColors {
     good = p.good;
     bgGradient = p.bgGradient;
     radius = p.radius;
-    tileSkin = switch (direction) {
-      DesignDirection.amber => TileSkins.classic,
-      DesignDirection.club => TileSkins.club,
-      DesignDirection.light => TileSkins.light,
-      DesignDirection.bold => TileSkins.bold,
-    };
+    tileSkin = TileSkins.felt;
+    AppColors.texture = texture;
     titleWeight = p.titleWeight;
     AppFonts.display = p.displayFont;
     displayLatin = p.displayFontLatin;
     AppFonts.body = p.bodyFont;
     AppFonts.latin = p.latinFont;
+  }
+
+  static void apply(DesignDirection direction) {
+    final p = kPalettes[direction]!;
+    final texture = switch (direction) {
+      DesignDirection.club => TableTexture.felt,
+      DesignDirection.bold => TableTexture.gradient,
+      _ => TableTexture.felt,
+    };
+    applyPalette(p, texture: texture);
+    if (direction == DesignDirection.amber) tileSkin = TileSkins.classic;
+    if (direction == DesignDirection.club) tileSkin = TileSkins.club;
+    if (direction == DesignDirection.light) tileSkin = TileSkins.light;
+    if (direction == DesignDirection.bold) tileSkin = TileSkins.bold;
   }
 }
 
