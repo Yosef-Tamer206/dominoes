@@ -4,6 +4,8 @@ import '../theme.dart';
 import '../game/engine.dart';
 import '../game/ai.dart';
 import '../ui/tile_view.dart';
+import '../ui/chain_board.dart';
+import '../ui/hand_row.dart';
 import 'result_screen.dart';
 
 class BoardScreen extends StatefulWidget {
@@ -13,7 +15,7 @@ class BoardScreen extends StatefulWidget {
   final int me;
   final bool online;
 
-  factory BoardScreen.offlineDemo({int players = 4, bool teams = false, bool bots = true}) {
+  factory BoardScreen.offlineDemo({int players = 4, bool teams = false, bool bots = true, bool longChain = false}) {
     final list = <Player>[
       Player(name: 'أنت', isBot: false, team: teams ? 1 : 0),
       Player(name: 'أحمد', isBot: bots, team: teams ? 2 : 0),
@@ -24,7 +26,14 @@ class BoardScreen extends StatefulWidget {
     engine.startRound();
     engine.chain
       ..clear()
-      ..addAll(const [Tile(6, 6), Tile(6, 3), Tile(3, 5), Tile(5, 5), Tile(5, 1), Tile(1, 4), Tile(4, 4), Tile(4, 2)]);
+      ..addAll(longChain
+          ? const [
+              Tile(6, 6), Tile(6, 3), Tile(3, 5), Tile(5, 5), Tile(5, 1), Tile(1, 4),
+              Tile(4, 4), Tile(4, 2), Tile(2, 0), Tile(0, 3), Tile(3, 3), Tile(3, 6),
+              Tile(6, 1), Tile(1, 1), Tile(1, 0), Tile(0, 4), Tile(4, 6), Tile(6, 2),
+              Tile(2, 2), Tile(2, 5), Tile(5, 0), Tile(0, 6), Tile(6, 5), Tile(5, 2),
+            ]
+          : const [Tile(6, 6), Tile(6, 3), Tile(3, 5), Tile(5, 5), Tile(5, 1), Tile(1, 4), Tile(4, 4), Tile(4, 2), Tile(2, 0)]);
     engine.players[0].hand
       ..clear()
       ..addAll(const [Tile(2, 6), Tile(2, 2), Tile(0, 6), Tile(1, 1), Tile(3, 6)]);
@@ -96,7 +105,7 @@ class _BoardScreenState extends State<BoardScreen> {
     final myTurn = engine.current == widget.me && !engine.roundOver;
     return Scaffold(
       body: DecoratedBox(
-        decoration: const BoxDecoration(color: AppColors.bg),
+        decoration: BoxDecoration(color: AppColors.bg),
         child: SafeArea(
           child: Column(
             children: [
@@ -110,7 +119,7 @@ class _BoardScreenState extends State<BoardScreen> {
                         width: 36,
                         height: 36,
                         decoration: BoxDecoration(color: AppColors.surface, shape: BoxShape.circle, border: Border.all(color: AppColors.line)),
-                        child: const Icon(Icons.close_rounded, size: 17, color: AppColors.muted),
+                        child: Icon(Icons.close_rounded, size: 17, color: AppColors.muted),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -151,26 +160,18 @@ class _BoardScreenState extends State<BoardScreen> {
                   child: Container(
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(26),
-                      gradient: const LinearGradient(
+                      gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [Color(0xFF122019), Color(0xFF0C1512)],
+                        colors: [AppColors.table, AppColors.tableEnd],
                       ),
-                      border: Border.all(color: const Color(0xFF1C2A24)),
+                      border: Border.all(color: AppColors.line),
                       boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.5), blurRadius: 26, offset: const Offset(0, 12))],
                     ),
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(20),
-                        child: Wrap(
-                          alignment: WrapAlignment.center,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: 3,
-                          runSpacing: 6,
-                          children: [
-                            for (final t in engine.chain) TileView(tile: t, width: 42, vertical: t.isDouble),
-                          ],
-                        ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 26, 14, 14),
+                      child: Center(
+                        child: ChainBoard(chain: engine.chain),
                       ),
                     ),
                   ),
@@ -189,7 +190,7 @@ class _BoardScreenState extends State<BoardScreen> {
                       child: Text(
                         myTurn ? S.t('yourTurn') : S.t('theirTurn'),
                         style: TextStyle(
-                          fontFamily: 'Cairo',
+                          fontFamily: AppFonts.body,
                           fontSize: 11.5,
                           fontWeight: FontWeight.w700,
                           color: myTurn ? AppColors.ink : AppColors.muted,
@@ -197,34 +198,15 @@ class _BoardScreenState extends State<BoardScreen> {
                       ),
                     ),
                     const Spacer(),
-                    Text('${S.t('boneyard')} · ${engine.boneyard.length}', style: TextStyle(fontFamily: 'Cairo', fontSize: 11, color: AppColors.muted)),
+                    Text('${S.t('boneyard')} · ${engine.boneyard.length}', style: TextStyle(fontFamily: AppFonts.body, fontSize: 11, color: AppColors.muted)),
                   ],
                 ),
               ),
-              SizedBox(
-                height: 114,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
-                  itemCount: engine.players[widget.me].hand.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 8),
-                  itemBuilder: (context, i) {
-                    final tile = engine.players[widget.me].hand[i];
-                    final can = engine.canPlay(tile);
-                    return GestureDetector(
-                      onTap: () {
-                        if (!can) return;
-                        setState(() => selected = selected == tile ? null : tile);
-                      },
-                      child: TileView(
-                        tile: tile,
-                        width: 40,
-                        selected: selected == tile,
-                        playable: can,
-                      ),
-                    );
-                  },
-                ),
+              HandRow(
+                tiles: engine.players[widget.me].hand,
+                selected: selected,
+                canPlay: engine.canPlay,
+                onTap: (tile) => setState(() => selected = selected == tile ? null : tile),
               ),
               if (selected != null)
                 Padding(
@@ -258,7 +240,7 @@ class _BoardScreenState extends State<BoardScreen> {
                         });
                         _afterMove();
                       },
-                      child: Text(engine.mustDraw ? S.t('draw') : S.t('pass'), style: TextStyle(fontFamily: 'Cairo', fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.text)),
+                      child: Text(engine.mustDraw ? S.t('draw') : S.t('pass'), style: TextStyle(fontFamily: AppFonts.body, fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.text)),
                     ),
                   ),
                 ),
@@ -280,7 +262,7 @@ class _Chip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
       decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.line)),
-      child: Text(text, style: TextStyle(fontFamily: 'Cairo', fontSize: 11.5, color: AppColors.muted)),
+      child: Text(text, style: TextStyle(fontFamily: AppFonts.body, fontSize: 11.5, color: AppColors.muted)),
     );
   }
 }
@@ -303,7 +285,7 @@ class _ScoreChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(name, style: TextStyle(fontFamily: 'Cairo', fontSize: 10.5, color: AppColors.muted)),
+          Text(name, style: TextStyle(fontFamily: AppFonts.body, fontSize: 10.5, color: AppColors.muted)),
           const SizedBox(width: 6),
           Text('$score', style: latinStyle(12, weight: FontWeight.w700, color: active ? AppColors.accent : AppColors.text)),
         ],
@@ -345,8 +327,8 @@ class _Opponent extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Cairo', fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.text)),
-              Text('$count ${S.t('tiles')} · $score', style: TextStyle(fontFamily: 'Cairo', fontSize: 9.5, color: AppColors.muted)),
+              Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: AppFonts.body, fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.text)),
+              Text('$count ${S.t('tiles')} · $score', style: TextStyle(fontFamily: AppFonts.body, fontSize: 9.5, color: AppColors.muted)),
             ],
           ),
         ],
@@ -371,7 +353,7 @@ class _EndButton extends StatelessWidget {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         ),
         onPressed: onTap,
-        child: Text(label, style: TextStyle(fontFamily: 'Cairo', fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.ink)),
+        child: Text(label, style: TextStyle(fontFamily: AppFonts.body, fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.ink)),
       ),
     );
   }

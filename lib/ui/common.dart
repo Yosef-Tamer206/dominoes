@@ -10,11 +10,11 @@ class ScreenBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: RadialGradient(
-          center: Alignment(-0.6, -1.1),
-          radius: 1.5,
-          colors: [Color(0xFF161C25), AppColors.bg],
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: AppColors.bgGradient,
         ),
       ),
       child: Stack(
@@ -58,7 +58,7 @@ class LangPill extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.translate_rounded, size: 16, color: AppColors.muted),
+            Icon(Icons.translate_rounded, size: 16, color: AppColors.muted),
             const SizedBox(width: 6),
             Text(S.isAr ? 'EN' : 'ع', style: latinStyle(13, weight: FontWeight.w600, color: AppColors.text)),
           ],
@@ -107,6 +107,6 @@ class BrandMark extends StatelessWidget {
   Widget _dot(double size) => Container(
         width: size * 0.13,
         height: size * 0.13,
-        decoration: const BoxDecoration(color: AppColors.pip, shape: BoxShape.circle),
+        decoration: BoxDecoration(color: AppColors.pip, shape: BoxShape.circle),
       );
 }

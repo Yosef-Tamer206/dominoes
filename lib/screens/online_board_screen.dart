@@ -3,6 +3,8 @@ import '../i18n.dart';
 import '../theme.dart';
 import '../game/engine.dart';
 import '../ui/tile_view.dart';
+import '../ui/chain_board.dart';
+import '../ui/hand_row.dart';
 import '../data/room_service.dart';
 
 class OnlineBoardScreen extends StatefulWidget {
@@ -41,7 +43,7 @@ class _OnlineBoardScreenState extends State<OnlineBoardScreen> {
         final finished = room.status == 'finished';
         return Scaffold(
           body: DecoratedBox(
-            decoration: const BoxDecoration(color: AppColors.bg),
+            decoration: BoxDecoration(color: AppColors.bg),
             child: SafeArea(
               child: Stack(
                 children: [
@@ -57,14 +59,14 @@ class _OnlineBoardScreenState extends State<OnlineBoardScreen> {
                                 width: 36,
                                 height: 36,
                                 decoration: BoxDecoration(color: AppColors.surface, shape: BoxShape.circle, border: Border.all(color: AppColors.line)),
-                                child: const Icon(Icons.close_rounded, size: 17, color: AppColors.muted),
+                                child: Icon(Icons.close_rounded, size: 17, color: AppColors.muted),
                               ),
                             ),
                             const SizedBox(width: 10),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                               decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.line)),
-                              child: Text('${S.t('room')} ${room.code}', style: TextStyle(fontFamily: 'Cairo', fontSize: 11.5, color: AppColors.muted)),
+                              child: Text('${S.t('room')} ${room.code}', style: TextStyle(fontFamily: AppFonts.body, fontSize: 11.5, color: AppColors.muted)),
                             ),
                             const Spacer(),
                             Container(
@@ -77,7 +79,7 @@ class _OnlineBoardScreenState extends State<OnlineBoardScreen> {
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Text(S.t('you'), style: TextStyle(fontFamily: 'Cairo', fontSize: 10.5, color: AppColors.muted)),
+                                  Text(S.t('you'), style: TextStyle(fontFamily: AppFonts.body, fontSize: 10.5, color: AppColors.muted)),
                                   const SizedBox(width: 6),
                                   Text('${room.scoreOf(room.myId)}', style: latinStyle(12, weight: FontWeight.w700, color: room.isMyTurn ? AppColors.accent : AppColors.text)),
                                 ],
@@ -112,25 +114,17 @@ class _OnlineBoardScreenState extends State<OnlineBoardScreen> {
                           child: Container(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(26),
-                              gradient: const LinearGradient(
+                              gradient: LinearGradient(
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
-                                colors: [Color(0xFF122019), Color(0xFF0C1512)],
+                                colors: [AppColors.table, AppColors.tableEnd],
                               ),
-                              border: Border.all(color: const Color(0xFF1C2A24)),
+                              border: Border.all(color: AppColors.line),
                             ),
                             child: Center(
                               child: Padding(
                                 padding: const EdgeInsets.all(20),
-                                child: room.chain.isEmpty
-                                    ? Text(S.isAr ? 'ابدأ بأي حجر' : 'Play any tile', style: TextStyle(fontFamily: 'Cairo', fontSize: 13, color: AppColors.muted))
-                                    : Wrap(
-                                        alignment: WrapAlignment.center,
-                                        crossAxisAlignment: WrapCrossAlignment.center,
-                                        spacing: 3,
-                                        runSpacing: 6,
-                                        children: [for (final t in room.chain) TileView(tile: t, width: 42, vertical: t.isDouble)],
-                                      ),
+                                child: ChainBoard(chain: room.chain),
                               ),
                             ),
                           ),
@@ -148,30 +142,19 @@ class _OnlineBoardScreenState extends State<OnlineBoardScreen> {
                               ),
                               child: Text(
                                 room.isMyTurn ? S.t('yourTurn') : S.t('theirTurn'),
-                                style: TextStyle(fontFamily: 'Cairo', fontSize: 11.5, fontWeight: FontWeight.w700, color: room.isMyTurn ? AppColors.ink : AppColors.muted),
+                                style: TextStyle(fontFamily: AppFonts.body, fontSize: 11.5, fontWeight: FontWeight.w700, color: room.isMyTurn ? AppColors.ink : AppColors.muted),
                               ),
                             ),
                             const Spacer(),
-                            Text('${S.t('boneyard')} · ${room.boneyardCount}', style: TextStyle(fontFamily: 'Cairo', fontSize: 11, color: AppColors.muted)),
+                            Text('${S.t('boneyard')} · ${room.boneyardCount}', style: TextStyle(fontFamily: AppFonts.body, fontSize: 11, color: AppColors.muted)),
                           ],
                         ),
                       ),
-                      SizedBox(
-                        height: 114,
-                        child: ListView.separated(
-                          scrollDirection: Axis.horizontal,
-                          padding: const EdgeInsets.fromLTRB(18, 18, 18, 10),
-                          itemCount: hand.length,
-                          separatorBuilder: (_, __) => const SizedBox(width: 8),
-                          itemBuilder: (context, i) {
-                            final tile = hand[i];
-                            final can = room.canPlay(tile);
-                            return GestureDetector(
-                              onTap: can ? () => setState(() => selected = selected == tile ? null : tile) : null,
-                              child: TileView(tile: tile, width: 40, selected: selected == tile, playable: can),
-                            );
-                          },
-                        ),
+                      HandRow(
+                        tiles: hand,
+                        selected: selected,
+                        canPlay: room.canPlay,
+                        onTap: (tile) => setState(() => selected = selected == tile ? null : tile),
                       ),
                       if (selected != null)
                         Padding(
@@ -196,7 +179,7 @@ class _OnlineBoardScreenState extends State<OnlineBoardScreen> {
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                               ),
                               onPressed: () => room.boneyardCount > 0 ? room.draw() : room.pass(),
-                              child: Text(room.boneyardCount > 0 ? S.t('draw') : S.t('pass'), style: TextStyle(fontFamily: 'Cairo', fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.text)),
+                              child: Text(room.boneyardCount > 0 ? S.t('draw') : S.t('pass'), style: TextStyle(fontFamily: AppFonts.body, fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.text)),
                             ),
                           ),
                         )
@@ -247,14 +230,14 @@ class _ResultOverlay extends StatelessWidget {
                 color: AppColors.accent.withValues(alpha: 0.14),
                 border: Border.all(color: AppColors.accent.withValues(alpha: 0.4)),
               ),
-              child: const Icon(Icons.emoji_events_rounded, size: 42, color: AppColors.accent),
+              child: Icon(Icons.emoji_events_rounded, size: 42, color: AppColors.accent),
             ),
             const SizedBox(height: 20),
             Text(iWon ? S.t('won') : S.t('lost'), style: titleStyle(30, weight: FontWeight.w800)),
             const SizedBox(height: 8),
             Text(
               '$points ${S.t('points')}${blocked ? ' · ${S.t('blocked')}' : ''}',
-              style: TextStyle(fontFamily: 'Cairo', fontSize: 13.5, color: AppColors.muted),
+              style: TextStyle(fontFamily: AppFonts.body, fontSize: 13.5, color: AppColors.muted),
             ),
             const SizedBox(height: 22),
             for (final p in room.players)
@@ -262,7 +245,7 @@ class _ResultOverlay extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Row(
                   children: [
-                    Text(p.name, style: TextStyle(fontFamily: 'Cairo', fontSize: 14, color: AppColors.text)),
+                    Text(p.name, style: TextStyle(fontFamily: AppFonts.body, fontSize: 14, color: AppColors.text)),
                     const Spacer(),
                     Text('${scores[p.id] ?? room.scoreOf(p.id)}', style: latinStyle(15, weight: FontWeight.w800, color: p.id == room.myId ? AppColors.accent : AppColors.text)),
                   ],
@@ -279,7 +262,7 @@ class _ResultOverlay extends StatelessWidget {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                 ),
                 onPressed: () => Navigator.of(context).pop(),
-                child: Text(S.t('home'), style: TextStyle(fontFamily: 'Cairo', fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.ink)),
+                child: Text(S.t('home'), style: TextStyle(fontFamily: AppFonts.body, fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.ink)),
               ),
             ),
           ],
@@ -322,8 +305,8 @@ class _Opponent extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Cairo', fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.text)),
-                Text('$count ${S.t('tiles')} · $score', style: TextStyle(fontFamily: 'Cairo', fontSize: 9.5, color: AppColors.muted)),
+                Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: AppFonts.body, fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.text)),
+                Text('$count ${S.t('tiles')} · $score', style: TextStyle(fontFamily: AppFonts.body, fontSize: 9.5, color: AppColors.muted)),
               ],
             ),
           ),
@@ -349,7 +332,7 @@ class _EndButton extends StatelessWidget {
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         ),
         onPressed: onTap,
-        child: Text(label, style: TextStyle(fontFamily: 'Cairo', fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.ink)),
+        child: Text(label, style: TextStyle(fontFamily: AppFonts.body, fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.ink)),
       ),
     );
   }

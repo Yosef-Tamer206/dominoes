@@ -28,7 +28,7 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 10),
                 Text(
                   S.t('tagline'),
-                  style: TextStyle(fontFamily: 'Cairo', fontSize: 15, height: 1.5, color: AppColors.muted),
+                  style: TextStyle(fontFamily: AppFonts.body, fontSize: 15, height: 1.5, color: AppColors.muted),
                 ),
                 const SizedBox(height: 22),
                 const _HeroTiles(),
@@ -53,9 +53,9 @@ class HomeScreen extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.emoji_events_rounded, size: 15, color: AppColors.accent),
+                    Icon(Icons.emoji_events_rounded, size: 15, color: AppColors.accent),
                     const SizedBox(width: 6),
-                    Text(S.t('target'), style: TextStyle(fontFamily: 'Cairo', fontSize: 12.5, color: AppColors.muted)),
+                    Text(S.t('target'), style: TextStyle(fontFamily: AppFonts.body, fontSize: 12.5, color: AppColors.muted)),
                   ],
                 ),
               ],
@@ -79,7 +79,7 @@ Future<void> _pickOfflineMode(BuildContext context) async {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(S.t('chooseMode'), style: TextStyle(fontFamily: 'Cairo', fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.text)),
+            Text(S.t('chooseMode'), style: TextStyle(fontFamily: AppFonts.body, fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.text)),
             const SizedBox(height: 16),
             _ModeRow(
               icon: Icons.smart_toy_rounded,
@@ -125,7 +125,7 @@ class _ModeRow extends StatelessWidget {
           children: [
             Icon(icon, size: 20, color: AppColors.accent),
             const SizedBox(width: 12),
-            Text(label, style: TextStyle(fontFamily: 'Cairo', fontSize: 15, color: AppColors.text)),
+            Text(label, style: TextStyle(fontFamily: AppFonts.body, fontSize: 15, color: AppColors.text)),
           ],
         ),
       ),
@@ -204,8 +204,8 @@ class _ModeCard extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: highlight
-                  ? [const Color(0xFF1D242E), const Color(0xFF151B23)]
-                  : [AppColors.surface, const Color(0xFF11161D)],
+                  ? [AppColors.surfaceHigh, AppColors.surface]
+                  : [AppColors.surface, Color.lerp(AppColors.surface, AppColors.bg, 0.45)!],
             ),
             border: Border.all(color: highlight ? AppColors.accent.withValues(alpha: 0.35) : AppColors.line),
             boxShadow: [
@@ -228,13 +228,13 @@ class _ModeCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: TextStyle(fontFamily: 'Cairo', fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.text)),
+                    Text(title, style: TextStyle(fontFamily: AppFonts.body, fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.text)),
                     const SizedBox(height: 4),
-                    Text(subtitle, style: TextStyle(fontFamily: 'Cairo', fontSize: 12.5, height: 1.4, color: AppColors.muted)),
+                    Text(subtitle, style: TextStyle(fontFamily: AppFonts.body, fontSize: 12.5, height: 1.4, color: AppColors.muted)),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.muted, size: 22),
+              Icon(Icons.chevron_right_rounded, color: AppColors.muted, size: 22),
             ],
           ),
         ),

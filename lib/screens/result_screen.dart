@@ -33,7 +33,7 @@ class ResultScreen extends StatelessWidget {
                     color: AppColors.accent.withValues(alpha: 0.14),
                     border: Border.all(color: AppColors.accent.withValues(alpha: 0.4)),
                   ),
-                  child: const Icon(Icons.emoji_events_rounded, size: 44, color: AppColors.accent),
+                  child: Icon(Icons.emoji_events_rounded, size: 44, color: AppColors.accent),
                 ),
                 const SizedBox(height: 22),
                 Text(
@@ -47,7 +47,7 @@ class ResultScreen extends StatelessWidget {
                       ? ''
                       : '${winner.name} · ${result!.points} ${S.t('points')}${result.blocked ? ' · ${S.t('blocked')}' : ''}',
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontFamily: 'Cairo', fontSize: 13.5, color: AppColors.muted),
+                  style: TextStyle(fontFamily: AppFonts.body, fontSize: 13.5, color: AppColors.muted),
                 ),
                 const SizedBox(height: 26),
                 Container(
@@ -64,7 +64,7 @@ class ResultScreen extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                           child: Row(
                             children: [
-                              Text(engine.players[i].name, style: TextStyle(fontFamily: 'Cairo', fontSize: 13.5, color: AppColors.text)),
+                              Text(engine.players[i].name, style: TextStyle(fontFamily: AppFonts.body, fontSize: 13.5, color: AppColors.text)),
                               const Spacer(),
                               Text('${engine.players[i].score}', style: latinStyle(15, weight: FontWeight.w800, color: i == me ? AppColors.accent : AppColors.text)),
                             ],
@@ -83,13 +83,13 @@ class ResultScreen extends StatelessWidget {
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
                     ),
                     onPressed: () => Navigator.of(context).pop(),
-                    child: Text(S.t('again'), style: TextStyle(fontFamily: 'Cairo', fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.ink)),
+                    child: Text(S.t('again'), style: TextStyle(fontFamily: AppFonts.body, fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.ink)),
                   ),
                 ),
                 const SizedBox(height: 10),
                 TextButton(
                   onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
-                  child: Text(S.t('home'), style: TextStyle(fontFamily: 'Cairo', fontSize: 13, color: AppColors.muted)),
+                  child: Text(S.t('home'), style: TextStyle(fontFamily: AppFonts.body, fontSize: 13, color: AppColors.muted)),
                 ),
               ],
             ),

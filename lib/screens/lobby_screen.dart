@@ -145,13 +145,13 @@ class _LobbyScreenState extends State<LobbyScreen> {
           children: [
             _RoundIcon(icon: Icons.arrow_back_rounded, onTap: () => Navigator.of(context).maybePop()),
             const SizedBox(width: 12),
-            Text(S.t('online'), style: TextStyle(fontFamily: 'Cairo', fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.text)),
+            Text(S.t('online'), style: TextStyle(fontFamily: AppFonts.body, fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.text)),
             const Spacer(),
             const LangPill(),
           ],
         ),
         const SizedBox(height: 26),
-        Text(S.t('name'), style: TextStyle(fontFamily: 'Cairo', fontSize: 12.5, color: AppColors.muted)),
+        Text(S.t('name'), style: TextStyle(fontFamily: AppFonts.body, fontSize: 12.5, color: AppColors.muted)),
         const SizedBox(height: 8),
         _Field(controller: nameCtrl, hint: S.t('nameHint'), icon: Icons.person_rounded),
         const SizedBox(height: 26),
@@ -162,7 +162,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
           onTap: busy ? null : _create,
         ),
         const SizedBox(height: 18),
-        Text(S.isAr ? 'أو ادخل بكود' : 'Or join with a code', style: TextStyle(fontFamily: 'Cairo', fontSize: 12.5, color: AppColors.muted)),
+        Text(S.isAr ? 'أو ادخل بكود' : 'Or join with a code', style: TextStyle(fontFamily: AppFonts.body, fontSize: 12.5, color: AppColors.muted)),
         const SizedBox(height: 8),
         Row(
           children: [
@@ -186,17 +186,17 @@ class _LobbyScreenState extends State<LobbyScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 ),
                 onPressed: busy ? null : _join,
-                child: Text(S.isAr ? 'دخول' : 'Join', style: TextStyle(fontFamily: 'Cairo', fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.ink)),
+                child: Text(S.isAr ? 'دخول' : 'Join', style: TextStyle(fontFamily: AppFonts.body, fontSize: 14, fontWeight: FontWeight.w800, color: AppColors.ink)),
               ),
             ),
           ],
         ),
         if (errorKey != null) ...[
           const SizedBox(height: 14),
-          Text(_errorText(), style: TextStyle(fontFamily: 'Cairo', fontSize: 12.5, color: const Color(0xFFFF7A66))),
+          Text(_errorText(), style: TextStyle(fontFamily: AppFonts.body, fontSize: 12.5, color: const Color(0xFFFF7A66))),
         ],
         const Spacer(),
-        if (busy) const Center(child: CircularProgressIndicator(color: AppColors.accent)),
+        if (busy) Center(child: CircularProgressIndicator(color: AppColors.accent)),
       ],
     );
   }
@@ -238,7 +238,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
               children: [
                 _RoundIcon(icon: Icons.arrow_back_rounded, onTap: _leave),
                 const SizedBox(width: 12),
-                Text(S.t('room'), style: TextStyle(fontFamily: 'Cairo', fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.text)),
+                Text(S.t('room'), style: TextStyle(fontFamily: AppFonts.body, fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.text)),
                 const Spacer(),
                 const LangPill(),
               ],
@@ -248,13 +248,13 @@ class _LobbyScreenState extends State<LobbyScreen> {
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 18),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(24),
-                gradient: const LinearGradient(colors: [Color(0xFF1E252F), Color(0xFF141A22)]),
+                gradient: LinearGradient(colors: [AppColors.surfaceHigh, AppColors.surface]),
                 border: Border.all(color: AppColors.line),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(S.t('roomCode'), style: TextStyle(fontFamily: 'Cairo', fontSize: 12.5, color: AppColors.muted)),
+                  Text(S.t('roomCode'), style: TextStyle(fontFamily: AppFonts.body, fontSize: 12.5, color: AppColors.muted)),
                   const SizedBox(height: 6),
                   Row(
                     children: [
@@ -269,13 +269,13 @@ class _LobbyScreenState extends State<LobbyScreen> {
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: AppColors.line),
                           ),
-                          child: const Icon(Icons.copy_rounded, size: 16, color: AppColors.text),
+                          child: Icon(Icons.copy_rounded, size: 16, color: AppColors.text),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text(S.t('share'), style: TextStyle(fontFamily: 'Cairo', fontSize: 12, color: AppColors.muted)),
+                  Text(S.t('share'), style: TextStyle(fontFamily: AppFonts.body, fontSize: 12, color: AppColors.muted)),
                 ],
               ),
             ),
@@ -297,7 +297,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
             ),
             Row(
               children: [
-                Text(S.t('players'), style: TextStyle(fontFamily: 'Cairo', fontSize: 13, color: AppColors.muted)),
+                Text(S.t('players'), style: TextStyle(fontFamily: AppFonts.body, fontSize: 13, color: AppColors.muted)),
                 const Spacer(),
                 _Segmented(value: r.maxPlayers, options: const [2, 3, 4], onChanged: (v) => r.setMaxPlayers(v)),
               ],
@@ -308,9 +308,9 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(S.t('teams'), style: TextStyle(fontFamily: 'Cairo', fontSize: 13.5, color: AppColors.text)),
+                    Text(S.t('teams'), style: TextStyle(fontFamily: AppFonts.body, fontSize: 13.5, color: AppColors.text)),
                     const SizedBox(height: 2),
-                    Text(S.t('teamsSub'), style: TextStyle(fontFamily: 'Cairo', fontSize: 11, color: AppColors.muted)),
+                    Text(S.t('teamsSub'), style: TextStyle(fontFamily: AppFonts.body, fontSize: 11, color: AppColors.muted)),
                   ],
                 ),
                 const Spacer(),
@@ -334,7 +334,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 onPressed: r.isHost && players.length >= 2 ? () => r.startGame() : null,
                 child: Text(
                   r.isHost ? S.t('start') : S.t('waiting'),
-                  style: TextStyle(fontFamily: 'Cairo', fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.ink),
+                  style: TextStyle(fontFamily: AppFonts.body, fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.ink),
                 ),
               ),
             ),
@@ -362,11 +362,11 @@ class _Field extends StatelessWidget {
         controller: controller,
         maxLength: maxLength,
         textCapitalization: upper ? TextCapitalization.characters : TextCapitalization.words,
-        style: latin ? latinStyle(18, weight: FontWeight.w700, spacing: 6) : TextStyle(fontFamily: 'Cairo', fontSize: 15, color: AppColors.text),
+        style: latin ? latinStyle(18, weight: FontWeight.w700, spacing: 6) : TextStyle(fontFamily: AppFonts.body, fontSize: 15, color: AppColors.text),
         decoration: InputDecoration(
           counterText: '',
           hintText: hint,
-          hintStyle: TextStyle(fontFamily: 'Cairo', fontSize: 14, color: AppColors.muted),
+          hintStyle: TextStyle(fontFamily: AppFonts.body, fontSize: 14, color: AppColors.muted),
           prefixIcon: Icon(icon, size: 18, color: AppColors.muted),
           border: InputBorder.none,
           contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
@@ -392,7 +392,7 @@ class _ActionCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(22),
-          gradient: const LinearGradient(colors: [Color(0xFF1D242E), Color(0xFF151B23)]),
+          gradient: LinearGradient(colors: [AppColors.surfaceHigh, AppColors.surface]),
           border: Border.all(color: AppColors.accent.withValues(alpha: 0.35)),
         ),
         child: Row(
@@ -400,7 +400,7 @@ class _ActionCard extends StatelessWidget {
             Container(
               width: 44,
               height: 44,
-              decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.accent),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: AppColors.accent),
               child: Icon(icon, size: 22, color: AppColors.ink),
             ),
             const SizedBox(width: 14),
@@ -408,9 +408,9 @@ class _ActionCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: TextStyle(fontFamily: 'Cairo', fontSize: 16.5, fontWeight: FontWeight.w700, color: AppColors.text)),
+                  Text(title, style: TextStyle(fontFamily: AppFonts.body, fontSize: 16.5, fontWeight: FontWeight.w700, color: AppColors.text)),
                   const SizedBox(height: 3),
-                  Text(subtitle, style: TextStyle(fontFamily: 'Cairo', fontSize: 12, color: AppColors.muted)),
+                  Text(subtitle, style: TextStyle(fontFamily: AppFonts.body, fontSize: 12, color: AppColors.muted)),
                 ],
               ),
             ),
@@ -453,7 +453,7 @@ class _SeatCard extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(color: AppColors.surfaceHigh, borderRadius: BorderRadius.circular(20)),
-                  child: Text(S.t('host'), style: TextStyle(fontFamily: 'Cairo', fontSize: 9.5, color: AppColors.muted)),
+                  child: Text(S.t('host'), style: TextStyle(fontFamily: AppFonts.body, fontSize: 9.5, color: AppColors.muted)),
                 ),
             ],
           ),
@@ -464,7 +464,7 @@ class _SeatCard extends StatelessWidget {
             children: [
               Container(width: 6, height: 6, decoration: BoxDecoration(shape: BoxShape.circle, color: player.ready ? AppColors.good : AppColors.muted)),
               const SizedBox(width: 5),
-              Text(player.ready ? S.t('ready') : '…', style: TextStyle(fontFamily: 'Cairo', fontSize: 10.5, color: AppColors.muted)),
+              Text(player.ready ? S.t('ready') : '…', style: TextStyle(fontFamily: AppFonts.body, fontSize: 10.5, color: AppColors.muted)),
             ],
           ),
         ],
@@ -487,9 +487,9 @@ class _EmptySeat extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.add_rounded, color: AppColors.muted, size: 22),
+          Icon(Icons.add_rounded, color: AppColors.muted, size: 22),
           const SizedBox(height: 6),
-          Text(S.t('invite'), style: TextStyle(fontFamily: 'Cairo', fontSize: 11, color: AppColors.muted)),
+          Text(S.t('invite'), style: TextStyle(fontFamily: AppFonts.body, fontSize: 11, color: AppColors.muted)),
         ],
       ),
     );
