@@ -50,10 +50,13 @@ class RoomApi {
     if (res.statusCode >= 300) throw RoomException('create');
   }
 
-  Future<void> update(String code, Map<String, dynamic> state, int version) async {
+  Future<Map<String, dynamic>> update(String code, Map<String, dynamic> state, int version) async {
     final res = await _client.patch(_uri('rooms', {'code': 'eq.$code'}), headers: _headers,
         body: jsonEncode({'state': state, 'version': version + 1, 'updated_at': DateTime.now().toUtc().toIso8601String()}));
     if (res.statusCode >= 300) throw RoomException('update');
+    final list = jsonDecode(res.body);
+    if (list is List && list.isNotEmpty) return (list.first as Map).cast<String, dynamic>();
+    return {'version': version + 1, 'state': state};
   }
 }
 
@@ -89,6 +92,7 @@ class OnlineRoom extends ChangeNotifier {
   int version = 0;
   String? error;
   bool disposed = false;
+  int _pending = 0;
 
   List<RoomPlayer> get players => (state['players'] as List? ?? [])
       .map((e) => RoomPlayer.fromJson((e as Map).cast<String, dynamic>()))
@@ -126,9 +130,12 @@ class OnlineRoom extends ChangeNotifier {
         return;
       }
       final v = row['version'] as int? ?? 0;
-      if (v != version || state.isEmpty) {
+      final incoming = (row['state'] as Map).cast<String, dynamic>();
+      if (_pending > 0) return; // our own write is in flight, do not clobber it
+      final changed = v != version || jsonEncode(incoming) != jsonEncode(state);
+      if (changed || state.isEmpty) {
         version = v;
-        state = (row['state'] as Map).cast<String, dynamic>();
+        state = incoming;
         if (!disposed) notifyListeners();
       }
     } catch (_) {
@@ -137,12 +144,16 @@ class OnlineRoom extends ChangeNotifier {
   }
 
   Future<void> _push() async {
+    _pending++;
     try {
-      await api.update(code, state, version);
-      version += 1;
-      if (!disposed) notifyListeners();
+      final row = await api.update(code, state, version);
+      version = row['version'] as int? ?? version + 1;
+      final confirmed = row['state'];
+      if (confirmed is Map) state = confirmed.cast<String, dynamic>();
     } catch (_) {
       error = 'update';
+    } finally {
+      _pending--;
       if (!disposed) notifyListeners();
     }
   }
