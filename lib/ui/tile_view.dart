@@ -41,11 +41,11 @@ class TileSkins {
     edge: Color(0xFFDAD3CE),
     pip: Color(0xFF101010),
     pipGlow: Color(0xFFFFFFFF),
-    radiusFactor: 0.085,
+    radiusFactor: 0.105,
     pipScale: 1.0,
-    dividerAlpha: 0.18,
-    shadowBlur: 6,
-    shadowAlpha: 0.28,
+    dividerAlpha: 0.19,
+    shadowBlur: 2.2,
+    shadowAlpha: 0.36,
     engraved: false,
     glowPips: false,
   );
@@ -56,7 +56,7 @@ class TileSkins {
     edge: Color(0xFFCFC5AE),
     pip: Color(0xFF14181E),
     pipGlow: Color(0xFFFFFFFF),
-    radiusFactor: 0.12,
+    radiusFactor: 0.105,
     pipScale: 1.0,
     dividerAlpha: 0.20,
     shadowBlur: 10,
@@ -71,7 +71,7 @@ class TileSkins {
     edge: Color(0xFFB39C6C),
     pip: Color(0xFF0E1F17),
     pipGlow: Color(0xFFFFFFFF),
-    radiusFactor: 0.12,
+    radiusFactor: 0.105,
     pipScale: 1.0,
     dividerAlpha: 0.30,
     shadowBlur: 14,
@@ -152,7 +152,7 @@ class TileView extends StatelessWidget {
           BoxShadow(
             color: Colors.black.withValues(alpha: selected ? (s.shadowAlpha + 0.08).clamp(0.0, 0.55) : s.shadowAlpha),
             blurRadius: selected ? s.shadowBlur * 1.4 : s.shadowBlur,
-            offset: Offset(0, selected ? 7 : 3),
+            offset: Offset(0, selected ? 6 : 1.4),
           ),
         ],
       ),
@@ -180,11 +180,11 @@ class _TilePainter extends CustomPainter {
   static const Map<int, List<Offset>> _pips = {
     0: [],
     1: [Offset(0.5, 0.5)],
-    2: [Offset(0.33, 0.33), Offset(0.67, 0.67)],
-    3: [Offset(0.3, 0.3), Offset(0.5, 0.5), Offset(0.7, 0.7)],
-    4: [Offset(0.33, 0.33), Offset(0.67, 0.33), Offset(0.33, 0.67), Offset(0.67, 0.67)],
-    5: [Offset(0.31, 0.31), Offset(0.69, 0.31), Offset(0.5, 0.5), Offset(0.31, 0.69), Offset(0.69, 0.69)],
-    6: [Offset(0.33, 0.26), Offset(0.67, 0.26), Offset(0.33, 0.5), Offset(0.67, 0.5), Offset(0.33, 0.74), Offset(0.67, 0.74)],
+    2: [Offset(0.235, 0.235), Offset(0.765, 0.765)],
+    3: [Offset(0.235, 0.235), Offset(0.5, 0.5), Offset(0.765, 0.765)],
+    4: [Offset(0.235, 0.235), Offset(0.765, 0.235), Offset(0.235, 0.765), Offset(0.765, 0.765)],
+    5: [Offset(0.235, 0.235), Offset(0.765, 0.235), Offset(0.5, 0.5), Offset(0.235, 0.765), Offset(0.765, 0.765)],
+    6: [Offset(0.235, 0.232), Offset(0.765, 0.232), Offset(0.235, 0.5), Offset(0.765, 0.5), Offset(0.235, 0.768), Offset(0.765, 0.768)],
   };
 
   @override
@@ -193,68 +193,22 @@ class _TilePainter extends CustomPainter {
     final rrect = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(unit * skin.radiusFactor));
     if (faceDown) {
       canvas.drawRRect(rrect, Paint()..color = AppColors.surfaceHigh);
-      canvas.drawRRect(
-        rrect.deflate(0.6),
-        Paint()
-          ..color = skin.edge
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1,
-      );
       return;
     }
 
-    // Face, with a soft top-lit gradient so the piece reads as a solid object.
-    final faceColors = dim
-        ? const [Color(0xFFC9C9C9), Color(0xFFB6B6B6)]
-        : [skin.face, skin.faceEnd];
-    final edgeColor = dim ? const Color(0xFF9C9C9C) : skin.edge;
-    final pipColor = dim ? const Color(0xFF3A3A3A) : skin.pip;
-    canvas.drawRRect(
-      rrect,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: faceColors,
-        ).createShader(Offset.zero & size),
-    );
+    final faceColor = dim ? const Color(0xFF7A7879) : skin.face;
+    final pipColor = dim ? const Color(0xFF2B2A29) : skin.pip;
+    canvas.drawRRect(rrect, Paint()..color = faceColor);
 
-    canvas.save();
-    canvas.clipRRect(rrect);
-
-    // Crisp outer edge.
-    canvas.drawRRect(
-      rrect.deflate(0.5),
-      Paint()
-        ..color = edgeColor.withValues(alpha: 0.9)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1,
-    );
-
-    // Bevel: light along the top, shade along the bottom, for physical depth.
-    final bevel = Paint()..style = PaintingStyle.stroke..strokeWidth = 1.6;
-    canvas.drawLine(
-      Offset(unit * 0.14, 1.1),
-      Offset(size.width - unit * 0.14, 1.1),
-      bevel..color = Colors.white.withValues(alpha: skin.glowPips ? 0.22 : 0.55),
-    );
-    canvas.drawLine(
-      Offset(unit * 0.14, size.height - 1.2),
-      Offset(size.width - unit * 0.14, size.height - 1.2),
-      Paint()
-        ..color = Colors.black.withValues(alpha: skin.glowPips ? 0.30 : 0.10)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6,
-    );
-    canvas.restore();
-
+    // Divider: a thin grey line inset from the long edges, exactly as the
+    // reference piece has it.
+    final inset = unit * 0.10;
+    final dividerPaint = Paint()
+      ..color = Color.lerp(faceColor, pipColor, skin.dividerAlpha)!
+      ..strokeWidth = (unit * 0.026).clamp(1.0, 3.0)
+      ..strokeCap = StrokeCap.butt;
     final a = flip ? (tile?.b ?? 0) : (tile?.a ?? 0);
     final b = flip ? (tile?.a ?? 0) : (tile?.b ?? 0);
-    final inset = unit * 0.16;
-    final dividerPaint = Paint()
-      ..color = pipColor.withValues(alpha: skin.dividerAlpha)
-      ..strokeWidth = (unit * 0.045).clamp(1.0, 2.4)
-      ..strokeCap = StrokeCap.round;
     if (vertical) {
       final y = size.height / 2;
       canvas.drawLine(Offset(inset, y), Offset(size.width - inset, y), dividerPaint);
@@ -270,10 +224,9 @@ class _TilePainter extends CustomPainter {
 
   void _drawFace(Canvas canvas, Rect rect, int value, Color pipColor) {
     final pips = _pips[value] ?? const [];
-    final radius = rect.shortestSide * 0.079 * skin.pipScale;
-    final inner = rect.deflate(rect.shortestSide * 0.145);
+    final radius = rect.shortestSide * 0.10 * skin.pipScale;
     for (final p in pips) {
-      final c = Offset(inner.left + inner.width * p.dx, inner.top + inner.height * p.dy);
+      final c = Offset(rect.left + rect.width * p.dx, rect.top + rect.height * p.dy);
       if (skin.glowPips) {
         canvas.drawCircle(
           c,
@@ -282,24 +235,16 @@ class _TilePainter extends CustomPainter {
             ..color = skin.pipGlow.withValues(alpha: 0.45)
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
         );
-        canvas.drawCircle(c, radius, Paint()..color = pipColor);
-      } else if (skin.engraved) {
-        // Carved: dark recess with a light lip at the bottom edge.
-        canvas.drawCircle(c, radius, Paint()..color = pipColor);
-        canvas.drawCircle(c.translate(0, -radius * 0.12), radius * 0.72, Paint()..color = pipColor.withValues(alpha: 0.55));
-        canvas.drawArc(
-          Rect.fromCircle(center: c.translate(0, radius * 0.18), radius: radius * 1.02),
-          0.35,
-          2.4,
-          false,
-          Paint()
-            ..color = Colors.white.withValues(alpha: 0.5)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = radius * 0.24,
-        );
-      } else {
-        canvas.drawCircle(c, radius, Paint()..color = pipColor);
       }
+      // Punched pip: a soft shadow under it, then the hole itself.
+      canvas.drawCircle(
+        c.translate(radius * 0.10, radius * 0.14),
+        radius * 1.02,
+        Paint()
+          ..color = Colors.black.withValues(alpha: 0.16)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, radius * 0.34),
+      );
+      canvas.drawCircle(c, radius, Paint()..color = pipColor);
     }
   }
 
