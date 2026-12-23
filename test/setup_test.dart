@@ -32,7 +32,6 @@ void main() {
   setUpAll(_loadFonts);
 
   testWidgets('setup screen', (tester) async {
-    AppColors.applyPalette(feltPalette, texture: TableTexture.felt);
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3.0;
     await tester.pumpWidget(_wrap(const SetupScreen()));
@@ -41,7 +40,6 @@ void main() {
   });
 
   testWidgets('lobby with rules', (tester) async {
-    AppColors.applyPalette(feltPalette, texture: TableTexture.felt);
     tester.view.physicalSize = const Size(1080, 2340);
     tester.view.devicePixelRatio = 3.0;
     final demo = OnlineRoom(code: 'K7QM', myId: 'p1', myName: 'Yousef');

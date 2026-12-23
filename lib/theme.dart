@@ -202,30 +202,30 @@ class AppFonts {
   static String latin = 'Inter';
 }
 
-DesignPalette kCurrentPalette = feltPalette;
+DesignPalette kCurrentPalette = amberPalette;
 
 class AppColors {
-  static Color ink = feltPalette.ink;
-  static Color bg = feltPalette.bg;
-  static Color surface = feltPalette.surface;
-  static Color surfaceHigh = feltPalette.surfaceHigh;
-  static Color line = feltPalette.line;
-  static Color text = feltPalette.text;
-  static Color muted = feltPalette.muted;
-  static Color accent = feltPalette.accent;
-  static Color accentDeep = feltPalette.accentDeep;
-  static Color tile = feltPalette.tile;
-  static Color tileEdge = feltPalette.tileEdge;
-  static Color pip = feltPalette.pip;
-  static Color table = feltPalette.table;
-  static Color tableEnd = feltPalette.tableEnd;
-  static Color good = feltPalette.good;
-  static List<Color> bgGradient = feltPalette.bgGradient;
-  static double radius = feltPalette.radius;
+  static Color ink = amberPalette.ink;
+  static Color bg = amberPalette.bg;
+  static Color surface = amberPalette.surface;
+  static Color surfaceHigh = amberPalette.surfaceHigh;
+  static Color line = amberPalette.line;
+  static Color text = amberPalette.text;
+  static Color muted = amberPalette.muted;
+  static Color accent = amberPalette.accent;
+  static Color accentDeep = amberPalette.accentDeep;
+  static Color tile = amberPalette.tile;
+  static Color tileEdge = amberPalette.tileEdge;
+  static Color pip = amberPalette.pip;
+  static Color table = amberPalette.table;
+  static Color tableEnd = amberPalette.tableEnd;
+  static Color good = amberPalette.good;
+  static List<Color> bgGradient = amberPalette.bgGradient;
+  static double radius = amberPalette.radius;
   static TileSkin tileSkin = TileSkins.felt;
-  static TableTexture texture = TableTexture.felt;
-  static String displayLatin = feltPalette.displayFontLatin;
-  static FontWeight titleWeight = feltPalette.titleWeight;
+  static TableTexture texture = TableTexture.plain;
+  static String displayLatin = amberPalette.displayFontLatin;
+  static FontWeight titleWeight = amberPalette.titleWeight;
 
   static void applyPalette(DesignPalette p, {TableTexture texture = TableTexture.felt}) {
     kCurrentPalette = p;

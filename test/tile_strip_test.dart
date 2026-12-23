@@ -16,7 +16,6 @@ Future<void> _loadFonts() async {
 void main() {
   setUpAll(_loadFonts);
   testWidgets('tile strip', (tester) async {
-    AppColors.applyPalette(feltPalette, texture: TableTexture.felt);
     tester.view.physicalSize = const Size(1400, 760);
     tester.view.devicePixelRatio = 2.0;
     await tester.pumpWidget(MaterialApp(
