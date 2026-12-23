@@ -325,8 +325,13 @@ class _LobbyScreenState extends State<LobbyScreen> {
                 const Spacer(),
                 Switch(
                   value: r.teamsMode,
-                  activeThumbColor: AppColors.ink,
-                  activeTrackColor: AppColors.accent,
+                  thumbColor: WidgetStateProperty.resolveWith(
+                    (st) => st.contains(WidgetState.selected) ? AppColors.ink : Colors.white,
+                  ),
+                  trackColor: WidgetStateProperty.resolveWith(
+                    (st) => st.contains(WidgetState.selected) ? AppColors.accent : Colors.black.withValues(alpha: 0.28),
+                  ),
+                  trackOutlineColor: WidgetStateProperty.all(Colors.white.withValues(alpha: 0.35)),
                   onChanged: r.isHost ? (v) => r.setTeams(v) : null,
                 ),
               ],

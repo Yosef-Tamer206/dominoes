@@ -17,7 +17,7 @@ class HandRow extends StatelessWidget {
       builder: (context, constraints) {
         final n = tiles.isEmpty ? 1 : tiles.length;
         const gap = 7.0;
-        final available = constraints.maxWidth - 30 - (n - 1) * gap;
+        final available = constraints.maxWidth - 30 - n * gap;
         final unit = (available / n).clamp(18.0, 56.0);
         return SizedBox(
           height: unit * 2 + 30,
