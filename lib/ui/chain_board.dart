@@ -167,13 +167,14 @@ class ChainBoard extends StatelessWidget {
 
       turns++;
       if (turns > maxRows) return null;
+      final prev = placed.last;
       final corner = chain[i];
       final cAlong = corner.isDouble ? unit : unit * 2;
       final cAcross = corner.isDouble ? unit * 2 : unit;
-      final cornerTop = laneCenter + unit * 0.5;
-      // Flush with the end of the row it turns from, so the two pieces meet
-      // corner to corner instead of drifting apart.
-      final cornerCenterX = cursor - dir * (cAcross / 2);
+      // The turn hangs off the end of the piece it turns from: it starts at that
+      // piece's edge plus a hairline seam, so no pixel of one sits on the other.
+      final cornerTop = prev.rect.bottom + seam;
+      final cornerCenterX = dir > 0 ? prev.rect.right : prev.rect.left;
       placed.add(_Placed(
         corner,
         Rect.fromLTWH(cornerCenterX - cAcross / 2, cornerTop, cAcross, cAlong),

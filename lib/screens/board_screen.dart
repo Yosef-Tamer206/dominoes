@@ -141,7 +141,7 @@ class _BoardScreenState extends State<BoardScreen> {
                       if (i != widget.me)
                         Expanded(
                           child: Padding(
-                            padding: const EdgeInsetsDirectional.only(end: 8),
+                            padding: const EdgeInsetsDirectional.only(end: 6),
                             child: _Opponent(
                               name: engine.players[i].name,
                               count: engine.players[i].hand.length,
@@ -301,7 +301,7 @@ class _Opponent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       decoration: BoxDecoration(
         color: active ? AppColors.surfaceHigh : AppColors.surface,
         borderRadius: BorderRadius.circular(16),
@@ -310,23 +310,27 @@ class _Opponent extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 30,
-            height: 30,
+            width: 26,
+            height: 26,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: active ? AppColors.accent.withValues(alpha: 0.18) : AppColors.surfaceHigh,
             ),
-            child: Icon(Icons.layers_rounded, size: 14, color: active ? AppColors.accent : AppColors.muted),
+            child: Icon(Icons.layers_rounded, size: 13, color: active ? AppColors.accent : AppColors.muted),
           ),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Cairo', fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.text)),
-              Text('$count ${S.t('tiles')} · $score', style: TextStyle(fontFamily: 'Cairo', fontSize: 9.5, color: AppColors.muted)),
-            ],
+          const SizedBox(width: 6),
+          // The name and count share whatever width the chip has left, so three
+          // opponent chips still fit side by side on a 360dp screen.
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Cairo', fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.text)),
+                Text('$count ${S.t('tiles')} · $score', maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontFamily: 'Cairo', fontSize: 9.5, color: AppColors.muted)),
+              ],
+            ),
           ),
         ],
       ),
