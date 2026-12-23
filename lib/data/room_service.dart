@@ -92,7 +92,7 @@ class OnlineRoom extends ChangeNotifier {
   int version = 0;
   String? error;
   bool disposed = false;
-  int _pending = 0;
+  DateTime _lastPush = DateTime.fromMillisecondsSinceEpoch(0);
 
   List<RoomPlayer> get players => (state['players'] as List? ?? [])
       .map((e) => RoomPlayer.fromJson((e as Map).cast<String, dynamic>()))
@@ -111,6 +111,7 @@ class OnlineRoom extends ChangeNotifier {
   int get mySeat => me?.seat ?? 0;
 
   void start() {
+    _timer?.cancel();
     _timer = Timer.periodic(const Duration(milliseconds: 1300), (_) => refresh());
   }
 
@@ -129,22 +130,17 @@ class OnlineRoom extends ChangeNotifier {
         if (!disposed) notifyListeners();
         return;
       }
-      final v = row['version'] as int? ?? 0;
-      final incoming = (row['state'] as Map).cast<String, dynamic>();
-      if (_pending > 0) return; // our own write is in flight, do not clobber it
-      final changed = v != version || jsonEncode(incoming) != jsonEncode(state);
-      if (changed || state.isEmpty) {
-        version = v;
-        state = incoming;
-        if (!disposed) notifyListeners();
-      }
+      if (DateTime.now().difference(_lastPush).inMilliseconds < 900) return;
+      version = row['version'] as int? ?? version;
+      state = (row['state'] as Map).cast<String, dynamic>();
+      if (!disposed) notifyListeners();
     } catch (_) {
       // keep the last good state, next poll retries
     }
   }
 
   Future<void> _push() async {
-    _pending++;
+    _lastPush = DateTime.now();
     try {
       final row = await api.update(code, state, version);
       version = row['version'] as int? ?? version + 1;
@@ -153,7 +149,7 @@ class OnlineRoom extends ChangeNotifier {
     } catch (_) {
       error = 'update';
     } finally {
-      _pending--;
+      _lastPush = DateTime.now();
       if (!disposed) notifyListeners();
     }
   }

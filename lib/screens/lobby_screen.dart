@@ -20,6 +20,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
   final TextEditingController codeCtrl = TextEditingController();
   OnlineRoom? room;
   bool busy = false;
+  bool _handedOff = false;
   String? errorKey;
 
   @override
@@ -219,9 +220,11 @@ class _LobbyScreenState extends State<LobbyScreen> {
       builder: (context, _) {
         final players = r.players;
         final started = r.status == 'playing';
-        if (started) {
+        if (started && !_handedOff) {
+          _handedOff = true;
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (mounted) {
+              room = null; // the board screen owns the room from here
               Navigator.of(context).pushReplacement(
                 MaterialPageRoute(builder: (_) => OnlineBoardScreen(room: r)),
               );

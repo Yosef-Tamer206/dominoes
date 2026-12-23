@@ -19,6 +19,18 @@ class _OnlineBoardScreenState extends State<OnlineBoardScreen> {
   OnlineRoom get room => widget.room;
 
   @override
+  void initState() {
+    super.initState();
+    room.start();
+  }
+
+  @override
+  void dispose() {
+    room.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: room,
@@ -52,7 +64,7 @@ class _OnlineBoardScreenState extends State<OnlineBoardScreen> {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                               decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.line)),
-                              child: Text('${S.t('room')} ${room.code}', style: TextStyle(fontFamily: 'Cairo', fontSize: 11.5, color: AppColors.muted)),
+                              child: Text('${S.t('room')} ${room.code} · v${room.version}', style: TextStyle(fontFamily: 'Cairo', fontSize: 11.5, color: AppColors.muted)),
                             ),
                             const Spacer(),
                             Container(
