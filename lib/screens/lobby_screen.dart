@@ -5,6 +5,7 @@ import '../i18n.dart';
 import '../theme.dart';
 import '../ui/common.dart';
 import '../data/room_service.dart';
+import '../game/engine.dart';
 import 'online_board_screen.dart';
 
 class LobbyScreen extends StatefulWidget {
@@ -305,6 +306,14 @@ class _LobbyScreenState extends State<LobbyScreen> {
             const SizedBox(height: 10),
             Row(
               children: [
+                Text(S.t('gameMode'), style: TextStyle(fontFamily: AppFonts.body, fontSize: 13, color: AppColors.muted)),
+                const Spacer(),
+                _ModeSegmented(value: r.mode, onChanged: r.isHost ? (m) => r.setMode(m) : null),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -516,6 +525,44 @@ class _Segmented extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                 decoration: BoxDecoration(color: o == value ? AppColors.accent : Colors.transparent, borderRadius: BorderRadius.circular(11)),
                 child: Text('$o', style: latinStyle(13, weight: FontWeight.w700, color: o == value ? AppColors.ink : AppColors.muted)),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ModeSegmented extends StatelessWidget {
+  const _ModeSegmented({required this.value, required this.onChanged});
+  final GameMode value;
+  final ValueChanged<GameMode>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: AppColors.line)),
+      child: Row(
+        children: [
+          for (final m in GameMode.values)
+            GestureDetector(
+              onTap: onChanged == null ? null : () => onChanged!(m),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                decoration: BoxDecoration(
+                  color: m == value ? AppColors.accent : Colors.transparent,
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: Text(
+                  m == GameMode.draw ? S.t('drawMode') : S.t('blockMode'),
+                  style: TextStyle(
+                    fontFamily: AppFonts.body,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: m == value ? AppColors.ink : AppColors.muted,
+                  ),
+                ),
               ),
             ),
         ],

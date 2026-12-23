@@ -100,6 +100,8 @@ class OnlineRoom extends ChangeNotifier {
   bool get isHost => state['host'] == myId;
   int get maxPlayers => state['maxPlayers'] as int? ?? 4;
   bool get teamsMode => state['teams'] as bool? ?? false;
+
+  GameMode get mode => state['mode'] == 'block' ? GameMode.block : GameMode.draw;
   String get status => state['status'] as String? ?? 'lobby';
   RoomPlayer? get me {
     for (final p in players) {
@@ -159,6 +161,7 @@ class OnlineRoom extends ChangeNotifier {
         'host': hostId,
         'maxPlayers': 4,
         'teams': false,
+        'mode': 'draw',
         'round': 1,
         'players': [
           {'id': hostId, 'name': hostName, 'seat': 0, 'ready': true}
@@ -184,6 +187,13 @@ class OnlineRoom extends ChangeNotifier {
     await _push();
   }
 
+  Future<void> setMode(GameMode value) async {
+    state['mode'] = value == GameMode.block ? 'block' : 'draw';
+    version++;
+    await api.update(code, state, version);
+    notifyListeners();
+  }
+
   Future<void> setTeams(bool value) async {
     if (!isHost) return;
     state['teams'] = value;
@@ -195,7 +205,7 @@ class OnlineRoom extends ChangeNotifier {
     final enginePlayers = [
       for (final p in seats) Player(name: p.name, isBot: false, team: teamsMode ? (p.seat.isEven ? 1 : 2) : 0),
     ];
-    final engine = GameEngine(players: enginePlayers, targetScore: 100);
+    final engine = GameEngine(players: enginePlayers, targetScore: 100, mode: mode);
     engine.startRound();
     state['status'] = 'playing';
     state['round'] = engine.round;

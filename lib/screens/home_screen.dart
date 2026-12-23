@@ -6,6 +6,7 @@ import '../ui/tile_view.dart';
 import '../game/engine.dart';
 import 'lobby_screen.dart';
 import 'board_screen.dart';
+import 'setup_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -47,7 +48,7 @@ class HomeScreen extends StatelessWidget {
                   icon: Icons.groups_2_rounded,
                   title: S.t('offline'),
                   subtitle: S.t('offlineSub'),
-                  onTap: () => _pickOfflineMode(context),
+                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SetupScreen())),
                 ),
                 const SizedBox(height: 22),
                 Row(

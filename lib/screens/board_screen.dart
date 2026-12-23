@@ -15,14 +15,14 @@ class BoardScreen extends StatefulWidget {
   final int me;
   final bool online;
 
-  factory BoardScreen.offlineDemo({int players = 4, bool teams = false, bool bots = true, bool longChain = false}) {
+  factory BoardScreen.offlineDemo({int players = 4, bool teams = false, bool bots = true, bool longChain = false, GameMode mode = GameMode.draw}) {
     final list = <Player>[
       Player(name: 'أنت', isBot: false, team: teams ? 1 : 0),
       Player(name: 'أحمد', isBot: bots, team: teams ? 2 : 0),
       Player(name: 'أسامة', isBot: bots, team: teams ? 1 : 0),
       Player(name: 'حمزة', isBot: bots, team: teams ? 2 : 0),
     ].take(players).toList();
-    final engine = GameEngine(players: list, targetScore: 100);
+    final engine = GameEngine(players: list, targetScore: 100, mode: mode);
     engine.startRound();
     engine.chain
       ..clear()

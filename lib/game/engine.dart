@@ -48,12 +48,24 @@ class RoundResult {
   final bool matchOver;
 }
 
-/// Draw-dominoes rules, double-six set, 2-4 players, optional teams.
+/// How a round ends when nobody can move.
+enum GameMode {
+  /// Draw: a player who cannot move takes a tile from the boneyard.
+  draw,
+
+  /// Block: no drawing at all; a player who cannot move passes, and the round
+  /// is blocked once every player has passed.
+  block,
+}
+
+/// Draw/block dominoes rules, double-six set, 2-4 players, optional teams.
 class GameEngine {
-  GameEngine({required this.players, this.targetScore = 100, Random? random}) : _random = random ?? Random();
+  GameEngine({required this.players, this.targetScore = 100, this.mode = GameMode.draw, Random? random})
+      : _random = random ?? Random();
 
   final List<Player> players;
   final int targetScore;
+  final GameMode mode;
   final Random _random;
 
   final List<Tile> boneyard = [];
@@ -113,12 +125,14 @@ class GameEngine {
   }
 
   bool get mustDraw {
+    if (mode == GameMode.block) return false;
     if (chain.isEmpty) return false;
     if (players[current].hand.any(canPlay)) return false;
     return boneyard.isNotEmpty;
   }
 
-  bool get mustPass => chain.isNotEmpty && !players[current].hand.any(canPlay) && boneyard.isEmpty;
+  bool get mustPass =>
+      chain.isNotEmpty && !players[current].hand.any(canPlay) && (mode == GameMode.block || boneyard.isEmpty);
 
   bool play(Tile tile, {required bool left}) {
     if (roundOver) return false;
@@ -156,7 +170,7 @@ class GameEngine {
   }
 
   void draw() {
-    if (boneyard.isEmpty || roundOver) return;
+    if (mode == GameMode.block || boneyard.isEmpty || roundOver) return;
     players[current].hand.add(boneyard.removeLast());
   }
 
