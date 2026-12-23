@@ -183,11 +183,14 @@ class OnlineRoom extends ChangeNotifier {
 
   Future<void> setMaxPlayers(int value) async {
     if (!isHost) return;
+    // Never seat fewer players than are already in the room.
+    if (value < players.length) return;
     state['maxPlayers'] = value;
     await _push();
   }
 
   Future<void> setMode(GameMode value) async {
+    if (!isHost) return;
     state['mode'] = value == GameMode.block ? 'block' : 'draw';
     version++;
     await api.update(code, state, version);

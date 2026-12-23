@@ -300,7 +300,7 @@ class _LobbyScreenState extends State<LobbyScreen> {
               children: [
                 Text(S.t('players'), style: TextStyle(fontFamily: AppFonts.body, fontSize: 13, color: AppColors.muted)),
                 const Spacer(),
-                _Segmented(value: r.maxPlayers, options: const [2, 3, 4], onChanged: (v) => r.setMaxPlayers(v)),
+                _Segmented(value: r.maxPlayers, options: const [2, 3, 4], onChanged: r.isHost ? (v) => r.setMaxPlayers(v) : null),
               ],
             ),
             const SizedBox(height: 10),
@@ -514,7 +514,7 @@ class _Segmented extends StatelessWidget {
   const _Segmented({required this.value, required this.options, required this.onChanged});
   final int value;
   final List<int> options;
-  final ValueChanged<int> onChanged;
+  final ValueChanged<int>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -525,10 +525,13 @@ class _Segmented extends StatelessWidget {
         children: [
           for (final o in options)
             GestureDetector(
-              onTap: () => onChanged(o),
+              onTap: onChanged == null ? null : () => onChanged!(o),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                decoration: BoxDecoration(color: o == value ? AppColors.accent : Colors.transparent, borderRadius: BorderRadius.circular(11)),
+                decoration: BoxDecoration(
+                  color: o == value ? AppColors.accent.withValues(alpha: onChanged == null ? 0.5 : 1) : Colors.transparent,
+                  borderRadius: BorderRadius.circular(11),
+                ),
                 child: Text('$o', style: latinStyle(13, weight: FontWeight.w700, color: o == value ? AppColors.ink : AppColors.muted)),
               ),
             ),
@@ -556,7 +559,7 @@ class _ModeSegmented extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                 decoration: BoxDecoration(
-                  color: m == value ? AppColors.accent : Colors.transparent,
+                  color: m == value ? AppColors.accent.withValues(alpha: onChanged == null ? 0.5 : 1) : Colors.transparent,
                   borderRadius: BorderRadius.circular(11),
                 ),
                 child: Text(

@@ -60,4 +60,26 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await expectLater(find.byType(LobbyScreen), matchesGoldenFile('goldens/lobby-rules.png'));
   });
+
+  testWidgets('lobby as guest', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3.0;
+    final demo = OnlineRoom(code: 'K7QM', myId: 'p2', myName: 'Ahmed');
+    demo.state = {
+      'status': 'lobby',
+      'host': 'p1',
+      'maxPlayers': 4,
+      'teams': true,
+      'mode': 'block',
+      'players': [
+        {'id': 'p1', 'name': 'Yousef', 'seat': 0, 'ready': true},
+        {'id': 'p2', 'name': 'Ahmed', 'seat': 1, 'ready': true},
+        {'id': 'p3', 'name': 'Osama', 'seat': 2, 'ready': false},
+      ],
+      'scores': {'p1': 0},
+    };
+    await tester.pumpWidget(_wrap(LobbyScreen(demoRoom: demo)));
+    await tester.pump(const Duration(milliseconds: 400));
+    await expectLater(find.byType(LobbyScreen), matchesGoldenFile('goldens/lobby-guest.png'));
+  });
 }
