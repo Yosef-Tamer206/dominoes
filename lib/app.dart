@@ -28,7 +28,15 @@ class DominoApp extends StatelessWidget {
           ],
           builder: (context, child) => Directionality(
             textDirection: lang == 'ar' ? TextDirection.rtl : TextDirection.ltr,
-            child: child ?? const SizedBox.shrink(),
+            child: ColoredBox(
+              color: const Color(0xFF05070A),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 460),
+                  child: ClipRect(child: child ?? const SizedBox.shrink()),
+                ),
+              ),
+            ),
           ),
           home: const HomeScreen(),
         );
