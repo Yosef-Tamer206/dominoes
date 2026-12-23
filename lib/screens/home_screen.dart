@@ -47,9 +47,7 @@ class HomeScreen extends StatelessWidget {
                   icon: Icons.groups_2_rounded,
                   title: S.t('offline'),
                   subtitle: S.t('offlineSub'),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => BoardScreen.offlineDemo()),
-                  ),
+                  onTap: () => _pickOfflineMode(context),
                 ),
                 const SizedBox(height: 22),
                 Row(
@@ -63,6 +61,72 @@ class HomeScreen extends StatelessWidget {
               ],
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> _pickOfflineMode(BuildContext context) async {
+  final choice = await showModalBottomSheet<String>(
+    context: context,
+    backgroundColor: AppColors.surface,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+    builder: (context) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 18, 20, 22),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(S.t('chooseMode'), style: TextStyle(fontFamily: 'Cairo', fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.text)),
+            const SizedBox(height: 16),
+            _ModeRow(
+              icon: Icons.smart_toy_rounded,
+              label: S.t('vsComputer'),
+              onTap: () => Navigator.of(context).pop('bots'),
+            ),
+            const SizedBox(height: 10),
+            _ModeRow(
+              icon: Icons.people_alt_rounded,
+              label: S.t('passAndPlay'),
+              onTap: () => Navigator.of(context).pop('human'),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+  if (!context.mounted || choice == null) return;
+  Navigator.of(context).push(MaterialPageRoute(
+    builder: (_) => BoardScreen.offlineDemo(bots: choice == 'bots'),
+  ));
+}
+
+class _ModeRow extends StatelessWidget {
+  const _ModeRow({required this.icon, required this.label, required this.onTap});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceHigh,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.line),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, size: 20, color: AppColors.accent),
+            const SizedBox(width: 12),
+            Text(label, style: TextStyle(fontFamily: 'Cairo', fontSize: 15, color: AppColors.text)),
+          ],
         ),
       ),
     );

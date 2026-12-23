@@ -7,6 +7,8 @@ import 'package:dominoes/theme.dart';
 import 'package:dominoes/screens/lobby_screen.dart';
 import 'package:dominoes/data/room_service.dart';
 import 'package:dominoes/screens/board_screen.dart';
+import 'package:dominoes/screens/result_screen.dart';
+import 'package:dominoes/game/engine.dart';
 
 Future<void> _loadFonts() async {
   final iconFile = File('/tmp/sdk/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
@@ -66,6 +68,37 @@ void main() {
     await tester.pumpWidget(_wrap(LobbyScreen(demoRoom: demo)));
     await tester.pump(const Duration(milliseconds: 400));
     await expectLater(find.byType(LobbyScreen), matchesGoldenFile('goldens/lobby.png'));
+  });
+
+  testWidgets('result screen', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3.0;
+    final engine = GameEngine(players: [
+      Player(name: 'Yousef', isBot: false),
+      Player(name: 'Ahmed', isBot: true),
+      Player(name: 'Osama', isBot: true),
+    ]);
+    engine.startRound();
+    engine.chain
+      ..clear()
+      ..addAll(const [Tile(6, 6), Tile(6, 2), Tile(2, 3)]);
+    engine.players[0].hand
+      ..clear()
+      ..add(const Tile(3, 3));
+    engine.players[1].hand
+      ..clear()
+      ..addAll(const [Tile(0, 5), Tile(4, 6), Tile(1, 1)]);
+    engine.players[2].hand
+      ..clear()
+      ..addAll(const [Tile(0, 2), Tile(5, 5)]);
+    engine.players[0].score = 34;
+    engine.players[1].score = 12;
+    engine.players[2].score = 8;
+    engine.current = 0;
+    engine.play(const Tile(3, 3), left: false);
+    await tester.pumpWidget(_wrap(ResultScreen(engine: engine, me: 0)));
+    await tester.pump(const Duration(milliseconds: 400));
+    await expectLater(find.byType(ResultScreen), matchesGoldenFile('goldens/result.png'));
   });
 
   testWidgets('board screen', (tester) async {
