@@ -67,6 +67,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
         return;
       }
       setState(() => errorKey = 'room');
+    } on RoomDown {
+      setState(() => errorKey = 'down');
     } catch (_) {
       setState(() => errorKey = 'network');
     } finally {
@@ -112,6 +114,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
       await r.refresh();
       r.start();
       setState(() => room = r);
+    } on RoomDown {
+      setState(() => errorKey = 'down');
     } catch (_) {
       setState(() => errorKey = 'network');
     } finally {
@@ -210,6 +214,10 @@ class _LobbyScreenState extends State<LobbyScreen> {
         return S.isAr ? 'مفيش غرفة بالكود ده' : 'No room with that code';
       case 'full':
         return S.isAr ? 'الغرفة كاملة' : 'This room is full';
+      case 'down':
+        return S.isAr
+            ? 'اللعب أونلاين واقف دلوقتي: السيرفر مش رادّ. اللعب الأوفلاين شغال عادي، جرّب أونلاين تاني بعد شوية.'
+            : 'Online play is down right now: the server is not responding. Offline play still works, try online again later.';
       default:
         return S.isAr ? 'حصلت مشكلة في الاتصال، جرّب تاني' : 'Connection problem, try again';
     }
@@ -235,6 +243,8 @@ class _LobbyScreenState extends State<LobbyScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            if (r.serverDown) const SizedBox(height: 4),
+            if (r.serverDown) const RoomDownBanner(),
             Row(
               children: [
                 _RoundIcon(icon: Icons.arrow_back_rounded, onTap: _leave),

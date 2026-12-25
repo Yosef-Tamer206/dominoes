@@ -3,6 +3,7 @@ import '../i18n.dart';
 import '../theme.dart';
 import '../game/engine.dart';
 import '../ui/chain_board.dart';
+import '../ui/common.dart';
 import '../ui/hand_row.dart';
 import '../data/room_service.dart';
 
@@ -48,6 +49,11 @@ class _OnlineBoardScreenState extends State<OnlineBoardScreen> {
                 children: [
                   Column(
                     children: [
+                      if (room.serverDown)
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(18, 10, 18, 0),
+                          child: RoomDownBanner(),
+                        ),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(18, 10, 18, 0),
                         child: Row(

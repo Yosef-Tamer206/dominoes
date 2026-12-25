@@ -110,3 +110,37 @@ class BrandMark extends StatelessWidget {
         decoration: BoxDecoration(color: AppColors.pip, shape: BoxShape.circle),
       );
 }
+
+/// Shown while the room service cannot be reached: says the online part is
+/// down instead of pretending it is a generic connection problem.
+class RoomDownBanner extends StatelessWidget {
+  const RoomDownBanner({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    const tone = Color(0xFFFF7A66);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      decoration: BoxDecoration(
+        color: tone.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: tone.withValues(alpha: 0.4)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.cloud_off_rounded, size: 15, color: tone),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              S.isAr
+                  ? 'اللعب أونلاين واقف دلوقتي: السيرفر مش رادّ، بنحاول نوصله تاني. الأوفلاين شغال عادي.'
+                  : 'Online play is down right now: the server is not responding, retrying. Offline play still works.',
+              style: TextStyle(fontFamily: AppFonts.body, fontSize: 11.5, height: 1.35, color: tone),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

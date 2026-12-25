@@ -5,14 +5,22 @@ import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import '../game/engine.dart';
 
-const String kSupabaseUrl = 'https://gydljtimkunlybixyrqu.supabase.co';
-const String kSupabaseKey = 'sb_publishable_i_ZwP7PWdxd7HIScIP_tVg_RdMmZr4Z';
+const String kSupabaseUrl = 'https://aqnswtejqemspkwcwepm.supabase.co';
+const String kSupabaseKey = 'sb_publishable_xXhgZ46tJLw-JmqrZsewvg_nrNs8DJ9';
 
 class RoomException implements Exception {
   RoomException(this.message);
   final String message;
   @override
   String toString() => message;
+}
+
+/// The room service could not be reached at all: no network, no DNS answer, or
+/// the server is down. Callers say that plainly instead of a generic error.
+class RoomDown implements Exception {
+  const RoomDown();
+  @override
+  String toString() => 'room service unreachable';
 }
 
 /// One jsonb state per room, polled over the Supabase REST API.
@@ -30,6 +38,16 @@ class RoomApi {
   Uri _uri(String path, [Map<String, String>? query]) =>
       Uri.parse('$kSupabaseUrl/rest/v1/$path').replace(queryParameters: query);
 
+  /// One request, bounded in time, with every transport failure turned into
+  /// [RoomDown] so the UI can say the online part is down.
+  Future<http.Response> _send(Future<http.Response> Function() call) async {
+    try {
+      return await call().timeout(const Duration(seconds: 8));
+    } catch (_) {
+      throw const RoomDown();
+    }
+  }
+
   static String newCode() {
     const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
     final r = Random.secure();
@@ -37,7 +55,9 @@ class RoomApi {
   }
 
   Future<Map<String, dynamic>?> fetch(String code) async {
-    final res = await _client.get(_uri('rooms', {'code': 'eq.$code', 'select': 'code,state,version'}), headers: _headers);
+    final res = await _send(() =>
+        _client.get(_uri('rooms', {'code': 'eq.$code', 'select': 'code,state,version'}), headers: _headers));
+    if (res.statusCode >= 500) throw const RoomDown();
     if (res.statusCode != 200) throw RoomException('network');
     final list = jsonDecode(res.body) as List;
     if (list.isEmpty) return null;
@@ -45,14 +65,16 @@ class RoomApi {
   }
 
   Future<void> create(String code, Map<String, dynamic> state) async {
-    final res = await _client.post(_uri('rooms'), headers: _headers,
-        body: jsonEncode({'code': code, 'state': state, 'version': 1}));
+    final res = await _send(() => _client.post(_uri('rooms'), headers: _headers,
+        body: jsonEncode({'code': code, 'state': state, 'version': 1})));
+    if (res.statusCode >= 500) throw const RoomDown();
     if (res.statusCode >= 300) throw RoomException('create');
   }
 
   Future<Map<String, dynamic>> update(String code, Map<String, dynamic> state, int version) async {
-    final res = await _client.patch(_uri('rooms', {'code': 'eq.$code'}), headers: _headers,
-        body: jsonEncode({'state': state, 'version': version + 1, 'updated_at': DateTime.now().toUtc().toIso8601String()}));
+    final res = await _send(() => _client.patch(_uri('rooms', {'code': 'eq.$code'}), headers: _headers,
+        body: jsonEncode({'state': state, 'version': version + 1, 'updated_at': DateTime.now().toUtc().toIso8601String()})));
+    if (res.statusCode >= 500) throw const RoomDown();
     if (res.statusCode >= 300) throw RoomException('update');
     final list = jsonDecode(res.body);
     if (list is List && list.isNotEmpty) return (list.first as Map).cast<String, dynamic>();
@@ -92,6 +114,8 @@ class OnlineRoom extends ChangeNotifier {
   int version = 0;
   String? error;
   bool disposed = false;
+  /// True while the room service cannot be reached; the screens say so.
+  bool serverDown = false;
   DateTime _lastPush = DateTime.fromMillisecondsSinceEpoch(0);
 
   List<RoomPlayer> get players => (state['players'] as List? ?? [])
@@ -127,6 +151,10 @@ class OnlineRoom extends ChangeNotifier {
   Future<void> refresh() async {
     try {
       final row = await api.fetch(code);
+      if (serverDown) {
+        serverDown = false;
+        if (!disposed) notifyListeners();
+      }
       if (row == null) {
         error = 'gone';
         if (!disposed) notifyListeners();
@@ -136,6 +164,11 @@ class OnlineRoom extends ChangeNotifier {
       version = row['version'] as int? ?? version;
       state = (row['state'] as Map).cast<String, dynamic>();
       if (!disposed) notifyListeners();
+    } on RoomDown {
+      if (!serverDown) {
+        serverDown = true;
+        if (!disposed) notifyListeners();
+      }
     } catch (_) {
       // keep the last good state, next poll retries
     }
@@ -148,6 +181,10 @@ class OnlineRoom extends ChangeNotifier {
       version = row['version'] as int? ?? version + 1;
       final confirmed = row['state'];
       if (confirmed is Map) state = confirmed.cast<String, dynamic>();
+      serverDown = false;
+    } on RoomDown {
+      serverDown = true;
+      error = 'down';
     } catch (_) {
       error = 'update';
     } finally {
